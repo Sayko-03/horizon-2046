@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { MathUtils } from 'three'
 import MuseumInterior from './MuseumInterior'
+import {MemoryMarkers} from './VisitorTools'
+import {polar,angles} from './museumLayout'
 import { displayPosition, entrance, eyeHeight, galleryAt, locationName } from './museumLayout'
 import { canWalk, findRoute, slide } from './museumNavigation'
 
@@ -11,7 +13,7 @@ const reaches = (position, target) => Math.hypot(position.x - target.x, position
 const angleDifference = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 const initialCamera = { position: [entrance.x, eyeHeight, entrance.z], fov: 66, near: .07, far: 85 }
 
-function World({ destination, inspect, paused, reducedMotion, onLocation, onWalkStatus }) {
+function World({ destination, inspect, paused, reducedMotion, onLocation, onWalkStatus, onPosition, fragments, collect, unlocked, openSecret }) {
   const get = useThree(state => state.get)
   const canvas = useThree(state => state.gl.domElement)
   const route = useRef([])
@@ -21,6 +23,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
   const suppressClick = useRef(false)
   const keys = useRef(new Set())
   const travelSpeed = useRef(0)
+  const mapTime=useRef(0)
   const lastLocation = useRef('Entrance')
 
   const cancel = useCallback(() => {
@@ -161,6 +164,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
       if (!route.current.length && Math.abs(change) < .005 && Math.abs(view.pitch) < .005) view.facing = null
     }
     camera.rotation.set(view.pitch, view.yaw, 0, 'YXZ')
+    mapTime.current+=dt;if(mapTime.current>.15){mapTime.current=0;onPosition({x:position.x,z:position.z})}
     const location = locationName(position)
     if (location !== lastLocation.current) {
       lastLocation.current = location
@@ -180,7 +184,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
   }
 
   return <>
-    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion}/>
+    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion}/><MemoryMarkers fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,polar(16,angles[i]+.22))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
     <mesh ref={marker} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[.2, .28, 32]}/>
       <meshBasicMaterial color="#9eedff" toneMapped={false}/>
@@ -189,7 +193,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
 }
 
 export default function FPSMuseum(props) {
-  return <Canvas dpr={[1, 1.4]} camera={initialCamera} gl={{ powerPreference: 'high-performance' }}>
+  return <Canvas dpr={props.quality==="Low"? .75 :props.quality==="High"?[1,2]:[1,1.4]} camera={initialCamera} gl={{ powerPreference: 'high-performance' }}>
     <World {...props}/>
   </Canvas>
 }

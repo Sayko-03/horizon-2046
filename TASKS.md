@@ -50,3 +50,8 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 ## Landmark architecture experiment
 - Replaced rectangular FPS floor plan with a radial exhibition promenade, curved shell, central planted void, glass guardrail and procedural studio reflections. Inspired by Killa Design's Museum of the Future concept: https://www.killadesign.com/portfolio/museum-of-the-future/ (original geometry, not a replica).
 - Updated navigation bounds and tests to reflect annular floor plan. All six destinations connected in unit tests; visual inspection and browser/GPU performance still pending. The legacy exterior has not been redesigned.
+
+## Visitor experience iteration
+- Added live interactive map, local-storage passport/stamps, timeline with year/category filters, symbolic 3D artifact viewer, five memory crystals, scripted narrated guide, five-question quiz, unlockable memory vault interaction, optional synthesized ambient audio, and three render-resolution settings.
+- Brandak genuine pack not integrated: pack link inaccessible during implementation. Passport uses original provisional art; challenge remains open.
+- Secret vault is an unlocked 3D installation and dialog, not a separate enclosed room. Browser interaction, speech/audio support, visual and real-device GPU checks remain pending. Local unit tests 8/8, lint clean, production build passes with existing chunk warning.

@@ -4,6 +4,8 @@ import { Float, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import './App.css'
 import FPSMuseum from './FPSMuseum'
+import VisitorTools, {Minimap, ArtifactViewer, Ambient} from './VisitorTools'
+import {loadProgress, addUnique, unlock} from './visitorProgress'
 import { rooms } from './exhibits'
 import { entrance, galleryStops } from './museumLayout'
 import Exterior from './Exterior'
@@ -51,7 +53,7 @@ function LegacyApp(){
  </main>
 }
 
-function ExhibitDialog({ item, close }) {
+function ExhibitDialog({ item, close, exhibit, reduced }) {
  const dialog = useRef(null)
  useEffect(() => {
    const element = dialog.current
@@ -69,7 +71,7 @@ function ExhibitDialog({ item, close }) {
    <div className="fps-dialog-content">
      <button className="close" onClick={close}>Close ×</button>
      <div className="eyebrow">{item[0]} / {item[2]}</div>
-     <h1 id="exhibit-title">{item[1]}</h1>
+     <h1 id="exhibit-title">{item[1]}</h1><ArtifactViewer i={exhibit.i} j={exhibit.j} color={rooms[exhibit.i].color} reduced={reduced}/>
      <p>{item[3]}</p>
      <p>{item[2] === 'Historical' ? 'The 3D model is a symbolic illustration.' : 'This exhibit imagines a possible future.'}</p>
    </div>
@@ -84,10 +86,19 @@ export default function App() {
  const [zone, setZone] = useState({ name: 'Entrance', gallery: -1 })
  const [walkStatus, setWalkStatus] = useState('')
  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const [panel,setPanel]=useState(null)
+ const [progress,setProgress]=useState(loadProgress)
+ const [position,setPosition]=useState(entrance)
+ const [quality,setQuality]=useState(()=>{try{return localStorage.getItem('horizon-quality')||'Medium'}catch{return 'Medium'}})
+ const [sound,setSound]=useState(false)
+ const collect=useCallback(i=>setProgress(p=>({...p,fragments:addUnique(p.fragments,i)})),[])
+ const openSecret=useCallback(()=>setPanel('Secret archive'),[])
+ useEffect(()=>{try{localStorage.setItem('horizon-progress-v1',JSON.stringify(progress))}catch{}},[progress])
+ useEffect(()=>{try{localStorage.setItem('horizon-quality',quality)}catch{}},[quality])
  const motionOverride = useRef(false)
  const close = useCallback(() => setExhibit(null), [])
- const inspect = (i, j) => setExhibit({ i, j })
- const onLocation = useCallback((name, gallery) => setZone({ name, gallery }), [])
+ const inspect = (i, j) => {setExhibit({ i, j });setProgress(p=>({...p,visited:addUnique(p.visited,i),seen:addUnique(p.seen,i+":"+j),fragments:addUnique(p.fragments,i)}))}
+ const onLocation = useCallback((name, gallery) => {setZone({ name, gallery });if(gallery>=0)setProgress(p=>p.visited.includes(gallery)?p:{...p,visited:addUnique(p.visited,gallery)})}, [])
 
  useEffect(() => {
    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -116,17 +127,18 @@ export default function App() {
  const nearby = rooms[zone.gallery]
 
  return <main className={`museum fps-museum${flat ? ' catalog-view' : ''}`}>
-   {!flat && <div className="scene"><FPSMuseum destination={destination} inspect={inspect} paused={Boolean(item)}
+   {!flat && <div className="scene"><FPSMuseum destination={destination} inspect={inspect} paused={Boolean(item||panel)} quality={quality} onPosition={setPosition} fragments={progress.fragments} collect={collect} unlocked={unlock(progress)} openSecret={openSecret}
      reducedMotion={reduceMotion} onLocation={onLocation} onWalkStatus={setWalkStatus}/></div>}
    <header>
      <div className="wordmark"><span className="mark" aria-hidden="true">◈</span><div>HORIZON <b>2046</b><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div></div>
      <div className="header-actions">
        {!flat && <button onClick={() => go(entrance)}>Entrance</button>}
-       <button onClick={toggleCatalog}>{flat ? '3D view' : 'Accessible view'}</button>
+       <button onClick={()=>setPanel("Settings")}>Settings</button><button onClick={toggleCatalog}>{flat ? '3D view' : 'Accessible view'}</button>
        <button onClick={() => { resetVisit(); setFlat(false); setLegacy(true) }}>Previous experience</button>
      </div>
    </header>
 
+   <Ambient enabled={sound&&!legacy} zone={zone.gallery}/><div className="visitor-toolbar">{["Passport","Timeline","Memories","Guide","Quiz","Secret archive"].map(p=><button key={p} onClick={()=>setPanel(p)}>{p==="Secret archive"&&!unlock(progress)?"Locked vault":p}</button>)}</div>{!flat&&<Minimap position={position} go={go} visited={progress.visited} unlocked={unlock(progress)}/>}
    {flat ? <section className="flat-catalog" aria-label="Exhibit catalog" tabIndex={0}>
      <h1>Exhibit catalog</h1>
      {rooms.map((room, i) => <article key={room.tag}>
@@ -158,6 +170,7 @@ export default function App() {
          style={{ '--accent': room.color }} onClick={() => go(galleryStops[i])}>{room.tag}</button>)}</nav>
      </footer>
    </>}
-   {item && <ExhibitDialog item={item} close={close}/>}
+   {item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
+   <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat}/>
  </main>
 }
