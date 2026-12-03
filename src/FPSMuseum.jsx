@@ -1,17 +1,195 @@
-import {useRef,useEffect,useMemo} from 'react'
-import {Canvas,useFrame,useThree} from '@react-three/fiber'
-import {Html} from '@react-three/drei'
-import * as THREE from 'three'
-const centers=[-24,-12,0,12,24]
-const colors=['#4ccfff','#ff8da9','#63ebba','#a694ff','#ffcc80']
-const names=['TECHNOLOGY','MEDICINE','ENVIRONMENT','SPACE','SOCIETY']
-const obstacles=[]
-function block(x,z,w,d){obstacles.push([x-w/2-.28,x+w/2+.28,z-d/2-.28,z+d/2+.28])}
-block(-30,0,.4,30);block(30,0,.4,30);block(0,-15,60,.4);block(0,15,60,.4)
-for(const x of centers){block(x-4.55,-8.5,3.1,.45);block(x+4.55,-8.5,3.1,.45);block(x-6,-11.75,.3,6.5);for(const s of [-1,1])block(x+s*2.4,-12.3,1.45,1.45)}
-function valid(x,z){return Math.abs(x)<29.5&&Math.abs(z)<14.5&&!obstacles.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])}
-function route(a,b){const step=.5, snap=v=>Math.round(v/step), key=(x,z)=>x+','+z;const ax=snap(a.x),az=snap(a.z),bx=snap(b.x),bz=snap(b.z);if(!valid(bx*step,bz*step))return [];const q=[[ax,az]],prev=new Map([[key(ax,az),null]]);let end=null;for(let j=0;j<q.length;j++){const [x,z]=q[j];if(x===bx&&z===bz){end=key(x,z);break}for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,k=key(nx,nz);if(!prev.has(k)&&valid(nx*step,nz*step)){prev.set(k,key(x,z));q.push([nx,nz])}}}if(!end)return [];const points=[];while(end){const [x,z]=end.split(',').map(Number);points.unshift(new THREE.Vector3(x*step,1.72,z*step));end=prev.get(end)}points.shift();return points}
-function Box({p,s,c='#273746',light=false}){return <mesh position={p}><boxGeometry args={s}/>{light?<meshBasicMaterial color={c}/>:<meshStandardMaterial color={c} roughness={.65} metalness={.25}/>}</mesh>}
-function Exhibit({x,i,j,inspect}){const r=useRef(),c=colors[i];useFrame((_,d)=>{if(r.current)r.current.rotation.y+=d*.35});return <group position={[x+(j?2.4:-2.4),0,-12.3]} onClick={e=>{e.stopPropagation();inspect(i,j)}}><mesh position={[0,.5,0]}><cylinderGeometry args={[.7,.85,1,32]}/><meshStandardMaterial color="#405267" metalness={.6} roughness={.3}/></mesh><mesh position={[0,1.02,0]} rotation={[-Math.PI/2,0,0]}><torusGeometry args={[.66,.025,8,48]}/><meshBasicMaterial color={c}/></mesh><group ref={r} position={[0,1.65,0]}>{i===0?<mesh><boxGeometry args={[.75,.35,.75]}/><meshStandardMaterial color={c} metalness={.7}/></mesh>:i===1?Array.from({length:12},(_,k)=><group key={k} position={[0,(k-5.5)*.08,0]} rotation={[0,k*.55,0]}>{[-1,1].map(s=><mesh key={s} position={[s*.22,0,0]}><sphereGeometry args={[.08,10,8]}/><meshStandardMaterial color={c}/></mesh>)}</group>):i===2?<mesh><sphereGeometry args={[.48,32,24]}/><meshStandardMaterial color={c} roughness={.5}/></mesh>:i===3?Array.from({length:7},(_,k)=><mesh key={k} position={k===6?[0,0,0]:[Math.cos(k*Math.PI/3)*.33,Math.sin(k*Math.PI/3)*.33,0]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.19,.19,.06,6]}/><meshStandardMaterial color="#d8b85a" metalness={.7}/></mesh>):[-1,0,1].map(s=><group key={s} position={[s*.3,0,0]}><mesh position={[0,.25,0]}><sphereGeometry args={[.12,12,8]}/><meshStandardMaterial color={c}/></mesh><mesh><capsuleGeometry args={[.09,.24,4,8]}/><meshStandardMaterial color={c}/></mesh></group>)}</group><Html position={[0,2.45,0]} center distanceFactor={7} style={{whiteSpace:'nowrap',pointerEvents:'none',fontSize:12,color:c,background:'#101d2c',padding:'5px 8px'}}>{j?'FUTURE / FICTION':'HISTORICAL ARCHIVE'}</Html></group>}
-function World({inspect,destination}){const {camera,gl}=useThree();const path=useRef([]),marker=useRef(),yaw=useRef(0),pitch=useRef(0),drag=useRef(null),skip=useRef(false);const keys=useRef(new Set());const go=p=>{path.current=route(camera.position,p);if(marker.current){marker.current.position.set(p.x,.035,p.z);marker.current.visible=path.current.length>0}};useEffect(()=>{if(destination)go(new THREE.Vector3(destination.x,1.72,destination.z))},[destination]);useEffect(()=>{camera.position.set(0,1.72,11);camera.rotation.order='YXZ';const el=gl.domElement;const down=e=>{drag.current={x:e.clientX,y:e.clientY};skip.current=false};const move=e=>{if(!drag.current||!e.buttons)return;const dx=e.clientX-drag.current.x,dy=e.clientY-drag.current.y;if(Math.abs(dx)+Math.abs(dy)>2){skip.current=true;path.current=[];yaw.current-=dx*.004;pitch.current=THREE.MathUtils.clamp(pitch.current-dy*.004,-.75,.75)}drag.current={x:e.clientX,y:e.clientY}};const up=()=>{drag.current=null};const kd=e=>{if(['z','q','s','d','w','a','arrowup','arrowdown','arrowleft','arrowright'].includes(e.key.toLowerCase())){keys.current.add(e.key.toLowerCase());e.preventDefault()}};const ku=e=>keys.current.delete(e.key.toLowerCase());const blur=()=>keys.current.clear();el.addEventListener('pointerdown',down);window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);window.addEventListener('blur',blur);return()=>{el.removeEventListener('pointerdown',down);window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('blur',blur)}},[camera,gl]);useFrame((_,delta)=>{const d=Math.min(delta,.05),k=keys.current;let f=Number(k.has('z')||k.has('w')||k.has('arrowup'))-Number(k.has('s')||k.has('arrowdown')),s=Number(k.has('d')||k.has('arrowright'))-Number(k.has('q')||k.has('a')||k.has('arrowleft'));if(f||s){path.current=[];const v=new THREE.Vector3(s,0,-f).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw.current).multiplyScalar(d*4);if(valid(camera.position.x+v.x,camera.position.z))camera.position.x+=v.x;if(valid(camera.position.x,camera.position.z+v.z))camera.position.z+=v.z}else if(path.current.length){const p=path.current[0],v=p.clone().sub(camera.position);v.y=0;const dist=v.length();if(dist<.05)path.current.shift();else{const step=Math.min(dist,d*4.2);camera.position.addScaledVector(v,step/dist);const angle=Math.atan2(-v.x,-v.z);yaw.current+=Math.atan2(Math.sin(angle-yaw.current),Math.cos(angle-yaw.current))*(1-Math.exp(-d*4));pitch.current*=Math.exp(-d*3)}}else if(marker.current)marker.current.visible=false;camera.rotation.set(pitch.current,yaw.current,0,'YXZ')});return <><color attach="background" args={['#0d1621']}/><ambientLight intensity={1.4}/><hemisphereLight args={['#c4eaff','#526175',2]}/><directionalLight position={[4,9,6]} intensity={2}/><mesh rotation={[-Math.PI/2,0,0]} onClick={e=>{e.stopPropagation();if(!skip.current&&valid(e.point.x,e.point.z))go(e.point)}}><planeGeometry args={[60,30]}/><meshStandardMaterial color="#344b5d" roughness={.65} metalness={.2}/></mesh><gridHelper args={[60,60,'#527a92','#40566b']} position={[0,.012,0]}/><Box p={[0,5,0]} s={[60,.25,30]} c="#182737"/><Box p={[0,2.5,-15]} s={[60,5,.4]}/><Box p={[0,2.5,15]} s={[60,5,.4]}/>{[-30,30].map(x=><Box key={x} p={[x,2.5,0]} s={[.4,5,30]}/>)}{Array.from({length:15},(_,i)=><Box key={i} p={[(i-7)*4,4.82,0]} s={[.12,.04,28]} c="#a2e9ff" light/>)}{centers.map((x,i)=><group key={i}>{[-1,1].map(s=><group key={s}><Box p={[x+s*4.55,2.5,-8.5]} s={[3.1,5,.45]}/><Box p={[x+s*3.1,2.5,-8.18]} s={[.07,4.7,.06]} c={colors[i]} light/></group>)}<Box p={[x-6,2.5,-11.75]} s={[.3,5,6.5]}/><Box p={[x,4.65,-8.5]} s={[6,.7,.45]}/><Html position={[x,4.45,-8.15]} center distanceFactor={12} style={{pointerEvents:'none',whiteSpace:'nowrap',color:colors[i],fontWeight:700,letterSpacing:2,fontSize:15}}>{names[i]}</Html><pointLight position={[x,3.8,-11]} color={colors[i]} intensity={12}/>{[0,1].map(j=><Exhibit key={j} x={x} i={i} j={j} inspect={inspect}/>)}<Box p={[x,2.7,-14.7]} s={[7,2.8,.1]} c="#101e2c"/><Html position={[x,3,-14.55]} center distanceFactor={9} style={{color:colors[i],fontSize:16,whiteSpace:'nowrap',pointerEvents:'none'}}>2006 — 2046</Html></group>)}<mesh ref={marker} visible={false} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.2,.32,32]}/><meshBasicMaterial color="#6ce9ff" side={THREE.DoubleSide}/></mesh><Html position={[0,3.6,13.9]} center style={{color:'#a7e5ff',fontSize:18,whiteSpace:'nowrap',pointerEvents:'none'}}>HORIZON 2046</Html></>}
-export default function FPSMuseum({destination,inspect}){return <Canvas dpr={[1,1.5]} camera={{position:[0,1.72,11],fov:72,near:.08,far:100}}><World destination={destination} inspect={inspect}/></Canvas>}
+import { useCallback, useEffect, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { MathUtils } from 'three'
+import MuseumInterior from './MuseumInterior'
+import { displayPosition, entrance, eyeHeight, galleryAt, locationName } from './museumLayout'
+import { canWalk, findRoute, slide } from './museumNavigation'
+
+const speed = 4.6
+const moveKeys = ['w', 'a', 's', 'd', 'z', 'q', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']
+const reaches = (position, target) => Math.hypot(position.x - target.x, position.z - target.z)
+const angleDifference = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
+const initialCamera = { position: [entrance.x, eyeHeight, entrance.z], fov: 66, near: .07, far: 85 }
+
+function World({ destination, inspect, paused, reducedMotion, onLocation, onWalkStatus }) {
+  const get = useThree(state => state.get)
+  const canvas = useThree(state => state.gl.domElement)
+  const route = useRef([])
+  const marker = useRef()
+  const heading = useRef({ yaw: 0, pitch: 0, facing: null })
+  const gesture = useRef(null)
+  const suppressClick = useRef(false)
+  const keys = useRef(new Set())
+  const travelSpeed = useRef(0)
+  const lastLocation = useRef('Entrance')
+
+  const cancel = useCallback(() => {
+    if (route.current.length) onWalkStatus('')
+    route.current = []
+    travelSpeed.current = 0
+    heading.current.facing = null
+    if (marker.current) marker.current.visible = false
+  }, [onWalkStatus])
+
+  const go = useCallback(target => {
+    const path = findRoute(get().camera.position, target)
+    if (!path) {
+      if (!route.current.length) onWalkStatus('Choose an open floor position')
+      return
+    }
+    route.current = path
+    heading.current.facing = null
+    marker.current.position.set(target.x, .036, target.z)
+    marker.current.visible = true
+    onWalkStatus(`Walking to ${locationName(target)}`)
+  }, [get, onWalkStatus])
+
+  useEffect(() => {
+    if (destination) go(destination)
+  }, [destination, go])
+
+  useEffect(() => {
+    if (!paused) return
+    cancel()
+    keys.current.clear()
+    gesture.current = null
+  }, [paused, cancel])
+
+  useEffect(() => {
+    const down = event => {
+      if (paused || event.button !== 0 || !event.isPrimary) return
+      gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+      suppressClick.current = false
+    }
+    const move = event => {
+      const drag = gesture.current
+      if (drag?.id !== event.pointerId) return
+      const dx = event.clientX - drag.x
+      const dy = event.clientY - drag.y
+      if (!suppressClick.current && Math.hypot(dx, dy) < 5) return
+      if (!suppressClick.current) cancel()
+      suppressClick.current = true
+      heading.current.yaw -= dx * .004
+      heading.current.pitch = MathUtils.clamp(heading.current.pitch - dy * .004, -.95, .85)
+      drag.x = event.clientX
+      drag.y = event.clientY
+    }
+    const end = event => {
+      if (gesture.current?.id === event.pointerId) gesture.current = null
+    }
+    const keydown = event => {
+      const key = event.key.toLowerCase()
+      if (paused || event.altKey || event.ctrlKey || event.metaKey || !moveKeys.includes(key)) return
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], dialog')) return
+      keys.current.add(key)
+      event.preventDefault()
+    }
+    const keyup = event => keys.current.delete(event.key.toLowerCase())
+    const blur = () => {
+      keys.current.clear()
+      gesture.current = null
+    }
+    canvas.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+    window.addEventListener('keydown', keydown)
+    window.addEventListener('keyup', keyup)
+    window.addEventListener('blur', blur)
+    return () => {
+      canvas.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      window.removeEventListener('keydown', keydown)
+      window.removeEventListener('keyup', keyup)
+      window.removeEventListener('blur', blur)
+    }
+  }, [canvas, cancel, paused])
+
+  useFrame(({ camera }, delta) => {
+    if (paused) return
+    const dt = Math.min(delta, .05)
+    const position = camera.position
+    const view = heading.current
+    const pressed = keys.current
+    const forward = Number(pressed.has('w') || pressed.has('z') || pressed.has('arrowup')) -
+      Number(pressed.has('s') || pressed.has('arrowdown'))
+    const sideways = Number(pressed.has('d') || pressed.has('arrowright')) -
+      Number(pressed.has('a') || pressed.has('q') || pressed.has('arrowleft'))
+
+    if (forward || sideways) {
+      if (route.current.length || view.facing !== null) cancel()
+      const step = dt * speed / Math.hypot(forward, sideways)
+      const sin = Math.sin(view.yaw)
+      const cos = Math.cos(view.yaw)
+      slide(position, (sideways * cos - forward * sin) * step, (-sideways * sin - forward * cos) * step)
+    } else if (route.current.length) {
+      const target = route.current[0]
+      const distance = reaches(position, target)
+      const last = route.current.length === 1
+      const goalSpeed = last ? Math.min(speed, Math.sqrt(18 * distance)) : speed
+      travelSpeed.current = MathUtils.damp(travelSpeed.current, goalSpeed, 8, dt)
+      const step = Math.min(distance, travelSpeed.current * dt)
+      const ratio = distance ? step / distance : 1
+      const next = { x: MathUtils.lerp(position.x, target.x, ratio), z: MathUtils.lerp(position.z, target.z, ratio) }
+      if (!canWalk(position, next)) {
+        cancel()
+        onWalkStatus('Choose an open floor position')
+      } else {
+        if (!reducedMotion && distance > .12) {
+          view.facing = Math.atan2(position.x - target.x, position.z - target.z)
+        }
+        position.x = next.x
+        position.z = next.z
+        if (step === distance) {
+          route.current.shift()
+          if (last) {
+            onWalkStatus('')
+            cancel()
+            if (!reducedMotion && target.facing !== undefined) view.facing = target.facing
+          }
+        }
+      }
+    }
+
+    if (reducedMotion) view.facing = null
+    if (view.facing !== null) {
+      const change = angleDifference(view.yaw, view.facing)
+      view.yaw += change * (1 - Math.exp(-dt * 4.5))
+      view.pitch = MathUtils.damp(view.pitch, 0, 4, dt)
+      if (!route.current.length && Math.abs(change) < .005 && Math.abs(view.pitch) < .005) view.facing = null
+    }
+    camera.rotation.set(view.pitch, view.yaw, 0, 'YXZ')
+    const location = locationName(position)
+    if (location !== lastLocation.current) {
+      lastLocation.current = location
+      onLocation(location, galleryAt(position))
+    }
+  })
+
+  const onWalk = event => {
+    event.stopPropagation()
+    if (!paused && !suppressClick.current) go({ x: event.point.x, z: event.point.z })
+  }
+  const onInspect = (event, i, j) => {
+    event.stopPropagation()
+    if (paused || suppressClick.current) return
+    const position = get().camera.position
+    if (galleryAt(position) === i && reaches(position, displayPosition(i, j)) < 6) inspect(i, j)
+  }
+
+  return <>
+    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion}/>
+    <mesh ref={marker} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
+      <ringGeometry args={[.2, .28, 32]}/>
+      <meshBasicMaterial color="#9eedff" toneMapped={false}/>
+    </mesh>
+  </>
+}
+
+export default function FPSMuseum(props) {
+  return <Canvas dpr={[1, 1.4]} camera={initialCamera} gl={{ powerPreference: 'high-performance' }}>
+    <World {...props}/>
+  </Canvas>
+}

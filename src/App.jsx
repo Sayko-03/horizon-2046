@@ -4,18 +4,14 @@ import { Float, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import './App.css'
 import FPSMuseum from './FPSMuseum'
+import { rooms } from './exhibits'
+import { entrance, galleryStops } from './museumLayout'
 import Exterior from './Exterior'
 import Gallery from './Gallery'
 import Artifacts from './Artifacts'
 import Architecture from './Architecture'
 
-const rooms = [
- {name:'Human Intelligence', tag:'TECHNOLOGY', color:'#4ccfff', items:[['2012','Deep learning breakthrough','Historical','Neural networks transformed image recognition and opened new possibilities for machine intelligence.'],['2038','Personal learning AI','Future fiction','Imagine a universally accessible learning assistant that adapts to each individual.']]},
- {name:'Human Health',tag:'MEDICINE',color:'#ff8da9',items:[['2020','mRNA vaccines','Historical','Messenger RNA vaccines demonstrated a new approach to responding to infectious disease.'],['2042','Regenerative organs','Future fiction','Imagine patient-specific organs grown to reduce transplant shortages.']]},
- {name:'Planet Earth',tag:'ENVIRONMENT',color:'#63ebba',items:[['2015','Paris Agreement','Historical','Countries adopted a shared framework for tackling climate change.'],['2036','Ocean restoration fleet','Future fiction','Autonomous systems help collect waste and restore damaged marine ecosystems.']]},
- {name:'Beyond Earth',tag:'SPACE',color:'#a694ff',items:[['2021','James Webb telescope','Historical','A new infrared observatory opened a window on the early universe.'],['2046','Lunar research habitat','Future fiction','An international research station supports long-term scientific exploration.']]},
- {name:'Human Together',tag:'SOCIETY',color:'#ffcc80',items:[['2006','Open educational resources','Historical','Open learning initiatives expanded access to educational materials.'],['2040','Universal learning network','Future fiction','Imagine communities sharing accessible education across languages and borders.']]}
-]
+
 const pos=i=>{const a=(i-2)*Math.PI/5;return [Math.sin(a)*10,0,-Math.cos(a)*10]}
 function Ring({radius,y=0,color='#39b9ed',thick=.025}){return <mesh position={[0,y,0]} rotation={[-Math.PI/2,0,0]}><torusGeometry args={[radius,thick,8,96]}/><meshBasicMaterial color={color}/></mesh>}
 function Portal({room,i,select,active}){const [hover,setHover]=useState(false);const [x,,z]=pos(i);return <group position={[x,0,z]} rotation={[0,Math.atan2(-x,-z),0]} onClick={e=>{e.stopPropagation();select(i)}} onPointerOver={e=>{e.stopPropagation();setHover(true);document.body.style.cursor='pointer'}} onPointerOut={()=>{setHover(false);document.body.style.cursor='default'}}>
@@ -55,11 +51,113 @@ function LegacyApp(){
  </main>
 }
 
-export default function App(){
- const [legacy,setLegacy]=useState(false),[destination,setDestination]=useState(null),[exhibit,setExhibit]=useState(null),[flat,setFlat]=useState(false)
- const inspect=(i,j)=>setExhibit({i,j})
- const go=(x,z)=>{setExhibit(null);setDestination({x,z})}
- if(legacy)return <><LegacyApp/><button className="switch-fps" onClick={()=>setLegacy(false)}>FPS museum</button></>
- const item=exhibit?rooms[exhibit.i].items[exhibit.j]:null
- return <main className="museum fps-museum"><div className="scene">{!flat&&<FPSMuseum destination={destination} inspect={inspect}/>}</div><header><div className="wordmark"><span className="mark">◈</span><div>HORIZON <b>2046</b><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div></div><div className="header-actions"><button onClick={()=>go(0,11)}>Entrance</button><button onClick={()=>setFlat(v=>!v)}>{flat?'3D view':'Accessible view'}</button><button onClick={()=>setLegacy(true)}>Previous experience</button></div></header><div className="fps-help"><b>FREE EXPLORATION</b><span>Click the floor to walk · Drag to look · ZQSD / WASD</span></div>{!flat&&<div className="fps-reticle" aria-hidden="true">+</div>}{flat&&<section className="flat-catalog">{rooms.map((r,i)=><article key={r.tag}><h2>{r.name}</h2>{r.items.map((a,j)=><button key={j} onClick={()=>inspect(i,j)}>{a[0]} — {a[1]}</button>)}</article>)}</section>}<footer><div className="timeline"><span>2006</span><i/><span>2026</span><i className="future"/><span>2046</span></div><nav aria-label="Exhibitions">{rooms.map((r,i)=><button key={r.tag} style={{'--accent':r.color}} onClick={()=>flat?inspect(i,0):go((i-2)*12,-10)}><small>0{i+1}</small>{r.tag}<span>↗</span></button>)}</nav></footer>{item&&<div className="modal-bg" onClick={()=>setExhibit(null)}><section className="artifact-modal" role="dialog" aria-modal="true" aria-label={item[1]} onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setExhibit(null)}>Close ×</button><div className="eyebrow">{item[0]} / {item[2]}</div><h1>{item[1]}</h1><p>{item[3]}</p></section></div>}</main>
+function ExhibitDialog({ item, close }) {
+ const dialog = useRef(null)
+ useEffect(() => {
+   const element = dialog.current
+   const trigger = document.activeElement
+   element.showModal()
+   return () => {
+     element.close()
+     if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
+   }
+ }, [])
+
+ return <dialog ref={dialog} className="artifact-modal fps-dialog" aria-labelledby="exhibit-title"
+   onCancel={event => { event.preventDefault(); close() }}
+   onClick={event => { if (event.target === event.currentTarget) close() }}>
+   <div className="fps-dialog-content">
+     <button className="close" onClick={close}>Close ×</button>
+     <div className="eyebrow">{item[0]} / {item[2]}</div>
+     <h1 id="exhibit-title">{item[1]}</h1>
+     <p>{item[3]}</p>
+     <p>{item[2] === 'Historical' ? 'The 3D model is a symbolic illustration.' : 'This exhibit imagines a possible future.'}</p>
+   </div>
+ </dialog>
+}
+
+export default function App() {
+ const [legacy, setLegacy] = useState(false)
+ const [destination, setDestination] = useState(null)
+ const [exhibit, setExhibit] = useState(null)
+ const [flat, setFlat] = useState(false)
+ const [zone, setZone] = useState({ name: 'Entrance', gallery: -1 })
+ const [walkStatus, setWalkStatus] = useState('')
+ const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const motionOverride = useRef(false)
+ const close = useCallback(() => setExhibit(null), [])
+ const inspect = (i, j) => setExhibit({ i, j })
+ const onLocation = useCallback((name, gallery) => setZone({ name, gallery }), [])
+
+ useEffect(() => {
+   const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+   const update = event => { if (!motionOverride.current) setReduceMotion(event.matches) }
+   query.addEventListener('change', update)
+   return () => query.removeEventListener('change', update)
+ }, [])
+
+ function resetVisit() {
+   close()
+   setDestination(null)
+   setWalkStatus('')
+   setZone({ name: 'Entrance', gallery: -1 })
+ }
+ function go(target) {
+   setDestination({ ...target })
+ }
+ function toggleCatalog() {
+   resetVisit()
+   setFlat(value => !value)
+ }
+
+ if (legacy) return <><LegacyApp/><button className="switch-fps" onClick={() => setLegacy(false)}>FPS museum</button></>
+
+ const item = exhibit ? rooms[exhibit.i].items[exhibit.j] : null
+ const nearby = rooms[zone.gallery]
+
+ return <main className={`museum fps-museum${flat ? ' catalog-view' : ''}`}>
+   {!flat && <div className="scene"><FPSMuseum destination={destination} inspect={inspect} paused={Boolean(item)}
+     reducedMotion={reduceMotion} onLocation={onLocation} onWalkStatus={setWalkStatus}/></div>}
+   <header>
+     <div className="wordmark"><span className="mark" aria-hidden="true">◈</span><div>HORIZON <b>2046</b><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div></div>
+     <div className="header-actions">
+       {!flat && <button onClick={() => go(entrance)}>Entrance</button>}
+       <button onClick={toggleCatalog}>{flat ? '3D view' : 'Accessible view'}</button>
+       <button onClick={() => { resetVisit(); setFlat(false); setLegacy(true) }}>Previous experience</button>
+     </div>
+   </header>
+
+   {flat ? <section className="flat-catalog" aria-label="Exhibit catalog" tabIndex={0}>
+     <h1>Exhibit catalog</h1>
+     {rooms.map((room, i) => <article key={room.tag}>
+       <h2>{room.name}</h2>
+       {room.items.map(([year, title, category], j) => <button key={title} onClick={() => inspect(i, j)}>
+         {year} · {title}<small>{category}</small>
+       </button>)}
+     </article>)}
+   </section> : <>
+     <aside className="fps-help">
+       <strong>{zone.name}</strong>
+       <span>Click or tap the floor to walk · Drag to look · WASD / ZQSD / arrows</span>
+       <div className="fps-walk-status" role="status">{walkStatus}</div>
+     </aside>
+     {nearby && <section className="nearby-exhibits" aria-label={`${nearby.name} exhibits`}>
+       {nearby.items.map(([, title, category], j) =>
+         <button key={title} onClick={() => inspect(zone.gallery, j)}>{title}<small>{category}</small></button>)}
+     </section>}
+     <footer>
+       <div className="fps-footer-tools">
+         <span>2006–2046</span>
+         <button aria-pressed={reduceMotion} onClick={() => {
+           motionOverride.current = true
+           setReduceMotion(value => !value)
+         }}>Reduced motion</button>
+       </div>
+       <nav aria-label="Exhibitions">{rooms.map((room, i) => <button key={room.tag}
+         className={zone.gallery === i ? 'chosen' : ''}
+         style={{ '--accent': room.color }} onClick={() => go(galleryStops[i])}>{room.tag}</button>)}</nav>
+     </footer>
+   </>}
+   {item && <ExhibitDialog item={item} close={close}/>}
+ </main>
 }
