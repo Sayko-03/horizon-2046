@@ -1,6 +1,7 @@
 import {useRef} from 'react'
 import {useFrame} from '@react-three/fiber'
-import {Html, RoundedBox} from '@react-three/drei'
+import {RoundedBox} from '@react-three/drei'
+import MuseumSign from './MuseumSign'
 const offsets=[-3.8,3.8]
 function Block({p,s,color='#253b50',glow=false}){return <mesh position={p}><boxGeometry args={s}/>{glow?<meshBasicMaterial color={color}/>:<meshStandardMaterial color={color} metalness={.42} roughness={.48}/>}</mesh>}
 function Model({kind,future,color}){const ref=useRef();useFrame((_,d)=>{if(ref.current)ref.current.rotation.y+=d*.18});const mat=<meshStandardMaterial color={color} metalness={.55} roughness={.32} emissive={color} emissiveIntensity={.15}/>;return <group ref={ref} position={[0,2.25,0]}>
@@ -14,12 +15,12 @@ export default function Gallery({room,index,onArtifact}){return <group position=
  <Block p={[0,-.22,0]} s={[19,.4,18]} color="#182b3a"/><Block p={[0,7,0]} s={[19,.3,18]}/><Block p={[0,3.5,-8.8]} s={[19,7,.35]}/>{[-1,1].map(s=><Block key={s} p={[s*9.3,3.5,0]} s={[.35,7,18]}/>)}
  <pointLight position={[0,5,2]} intensity={65} color={room.color}/><directionalLight position={[0,5,7]} intensity={2.1}/>
  {Array.from({length:7},(_,i)=><group key={i}><Block p={[(i-3)*2.5,6.75,0]} s={[.045,.04,16]} color={room.color} glow/><Block p={[(i-3)*2.5,.01,0]} s={[.025,.025,16]} color="#31516a" glow/></group>)}
- <Html position={[0,5.55,-8.45]} center transform distanceFactor={8} style={{whiteSpace:'nowrap',color:room.color,fontSize:26,letterSpacing:5,fontWeight:700,pointerEvents:'none'}}>{room.tag} / ARCHIVE</Html>
+ <MuseumSign at={[0,5.55,-8.45]} width={7} accent={room.color} lines={[room.tag, room.name]}/>
  {offsets.map((x,i)=><group key={i} position={[x,0,-2.1]} onClick={e=>{e.stopPropagation();onArtifact(i)}} onPointerOver={()=>document.body.style.cursor='pointer'} onPointerOut={()=>document.body.style.cursor='default'}>
  <mesh position={[0,.48,0]}><cylinderGeometry args={[1.15,1.35,.95,48]}/><meshStandardMaterial color="#283f52" metalness={.65} roughness={.3}/></mesh>
  <mesh position={[0,.97,0]} rotation={[-Math.PI/2,0,0]}><torusGeometry args={[1.08,.035,8,64]}/><meshBasicMaterial color={room.color}/></mesh>
  <Model kind={index} future={i===1} color={room.color}/>
  <mesh position={[0,2.05,0]}><cylinderGeometry args={[1.35,1.35,2.2,48,1,true]}/><meshPhysicalMaterial color="#b8e4ff" transparent opacity={.07} depthWrite={false} roughness={.15}/></mesh>
- <Html position={[0,3.85,0]} center distanceFactor={10} style={{pointerEvents:'none',whiteSpace:'nowrap',background:'#08121eeb',border:'1px solid '+room.color,padding:'8px 12px',color:'#eaf4ff',textAlign:'center',fontSize:12}}><strong style={{color:room.color}}>{room.items[i][0]} / {room.items[i][2]}</strong><div>{room.items[i][1]}</div></Html>
+ <MuseumSign at={[0,3.85,.1]} width={3.2} accent={room.color} lines={[room.items[i][1], room.items[i][0] + " · " + room.items[i][2]]}/>
  </group>)}
  </group>}

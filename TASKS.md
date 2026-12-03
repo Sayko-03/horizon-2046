@@ -1,6 +1,6 @@
 # Development backlog
 
-## Baseline (implemented, browser verification pending)
+## Baseline (superseded by the P0 implementation on the feature branch)
 - [x] React/Vite/R3F project and private GitHub repository
 - [x] Continuous first-person prototype and five exhibition areas
 - [x] Basic click-to-move grid pathfinding, keyboard and drag controls
@@ -8,13 +8,25 @@
 - [x] Previous cinematic experience preserved
 
 ## P0 — next Codex milestone
-- [ ] Inspect current FPS navigation and scene; run baseline build/lint and browser smoke test.
-- [ ] Create a dedicated feature branch (e.g. feature/immersive-museum).
-- [ ] Fix movement, collisions, destination routing and camera orientation; test all five rooms and return route.
-- [ ] Improve coherent architecture: entrance, reception, connected corridors, ceiling, floor, walls, distinct rooms, furniture and signs.
-- [ ] Keep UI discreet, accessible and usable; ensure exhibit interaction works reliably.
-- [ ] Verify build/lint and actual browser behavior; record remaining limitations.
-- [ ] Commit changes and update this file with branch/commit and test results.
+- [x] Inspect the FPS navigation and scene and run baseline checks. The build passed with a bundle-size warning, lint reported six warnings, and the Chromium smoke test reached the catalog but surfaced a `removeChild` DOM error on leaving the 3D view.
+- [x] Create `feature/immersive-museum` from fetched `origin/main` at `b842b5a`.
+- [x] Share collision geometry with the scene and validate full walking segments. Smooth routes without snapping to grid centers, preserve the clicked destination, and ease camera turns and arrival. Headless Chromium reached all five galleries and returned to the entrance.
+- [x] Build a vestibule, reception, shared concourse and five gallery thresholds with continuous floors. Add procedural stone flooring, illuminated wayfinding, gallery panels, benches, planters and display plinths.
+- [x] Add discreet walk feedback, an exhibit list for the current gallery, focus-managed exhibit dialogs, an accessible catalog and a reduced-motion toggle that follows the system preference until overridden.
+- [x] Verify build, lint, unit tests and Chromium interaction. Replace DOM-based labels in both 3D modes to resolve the view-switching error.
+- [x] Commit and record the P0 changes. Core museum commit `bae3086`, browser branding commit `c2faa3e`, and cinematic view-switch fix `03ea00e`.
+
+### Verification
+
+- `npm ci`, `npm test`, `npm run lint` and `npm run build` passed. The five automated tests cover all 36 pairs of entrance and gallery stops, off-grid destinations, blocked furniture, wall sweeps and keyboard perimeter collision. Lint reports no warnings.
+- Headless Chromium with software WebGL verified floor clicks and drag suppression, shortcut arrival in all five galleries, a click on the Environment 3D exhibit, per-gallery exhibit dialogs and the return route. Separate checks passed for ZQSD movement, reduced motion, catalog keyboard access, Escape and focus restoration, 3D remount, touch floor walking at 390px, and switching out of the cinematic canvas without page errors.
+- Vite still reports a large JavaScript chunk (about 1.19 MB minified, 325 KB gzip). The Three.js Clock deprecation was observed during browser testing. Mobile was emulated in Chromium. Physical devices, screen readers and laptop GPU performance still need verification.
+
+### Assets and remaining work
+
+The P0 geometry, exhibit illustrations, stone texture, in-world signs and favicon are original project-authored procedural assets and graphics. Rendered by the project with its existing dependencies and the browser's Arial/system font. No third-party art or fonts were added. Pinecourt is a design reference only.
+
+The exhibit models are symbolic. Higher-detail models, exhibit research and citations, guided tours, graphics settings and real-device performance checks remain open. The 2D catalog remains available from the main interface and reduced motion preserves walking while disabling automatic camera turns and exhibit rotation.
 
 ## P1 — visual polish after navigation is reliable
 - [ ] Add optimized detailed models, materials, architectural lighting and textures; maintain asset license register.

@@ -1,9 +1,9 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Html } from '@react-three/drei'
+import MuseumSign from './MuseumSign'
 const labels=['AI / COMPUTING','DNA / MEDICINE','EARTH / CLIMATE','SPACE / DISCOVERY','PEOPLE / SOCIETY']
 const colors=['#4ccfff','#ff8da9','#63ebba','#a694ff','#ffcc80']
-function Artifact({i,selected,select}){
+function Artifact({i,select}){
  const spin=useRef();const a=(i-2)*Math.PI/5;const x=Math.sin(a)*7.6,z=-Math.cos(a)*7.6
  useFrame((_,d)=>{if(spin.current)spin.current.rotation.y+=d*.3})
  const mat=<meshStandardMaterial color={colors[i]} emissive={colors[i]} emissiveIntensity={.3} metalness={.5} roughness={.35}/>
@@ -17,7 +17,7 @@ function Artifact({i,selected,select}){
  {i===3&&<><mesh rotation={[.3,0,0]}><cylinderGeometry args={[.44,.44,.1,6]}/>{mat}</mesh><mesh position={[0,-.28,0]}><boxGeometry args={[.8,.08,.5]}/><meshStandardMaterial color="#e8c674" metalness={.8}/></mesh></>}
  {i===4&&[-1,0,1].map(s=><group key={s} position={[s*.3,0,0]}><mesh position={[0,.25,0]}><sphereGeometry args={[.12,12,10]}/>{mat}</mesh><mesh><capsuleGeometry args={[.09,.25,4,8]}/>{mat}</mesh></group>)}
  </group>
- <Html position={[0,5.25,.2]} center distanceFactor={10} style={{pointerEvents:'none',whiteSpace:'nowrap',color:colors[i],fontSize:'10px',letterSpacing:'2px',background:'#07131de0',padding:'5px 10px',border:'1px solid '+colors[i],opacity:selected===null||selected===i?1:.5}}>{labels[i]}</Html>
+ <MuseumSign at={[0,5.25,.2]} width={2.65} accent={colors[i]} lines={[labels[i]]}/>
  </group>
 }
 export default function Artifacts(props){return <>{labels.map((_,i)=><Artifact key={i} i={i} {...props}/>)}</>}

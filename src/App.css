@@ -4,3 +4,33 @@
 .exterior .scene:after{background:linear-gradient(90deg,#08172595,transparent 65%),linear-gradient(0deg,#07142266,transparent 35%)}.exterior header{background:#08152266}.arrival-caption{position:absolute;left:5%;bottom:12%;width:min(520px,90%);text-shadow:0 2px 20px #122738}.arrival-caption h1{font-size:clamp(40px,6vw,78px);font-weight:600;letter-spacing:-3px}.arrival-caption p{color:#e3edf1;font-size:16px}.arrival-caption .eyebrow{color:#e3faff}.exterior .primary{background:#e2f2f5;color:#152b38}.exterior .header-actions button{background:#10233199}.exterior footer[hidden],.exterior .status[hidden]{display:none}.flat.exterior{background:radial-gradient(ellipse at center,#34556b,#07121c)}@media(max-width:750px){.arrival-caption{bottom:9%;left:5%}.arrival-caption h1{font-size:43px}.header-actions{flex-wrap:wrap;justify-content:flex-end}}
 
 .fps-museum .scene:after{background:none}.fps-museum header{pointer-events:none;background:#07121b99}.fps-museum header button{pointer-events:auto}.fps-help{position:absolute;left:3%;top:105px;background:#0b1826aa;padding:12px 16px;border-left:2px solid #5ce1ff;pointer-events:none;font-size:11px;color:#a9d5e7}.fps-help span{display:block;margin-top:5px;color:#e4eff7}.fps-reticle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff8;pointer-events:none;font-size:20px}.fps-museum footer{background:linear-gradient(transparent,#060b14b0);padding-top:8px}.switch-fps{position:fixed;z-index:20;right:15px;bottom:15px}.flat-catalog{position:absolute;top:155px;bottom:130px;left:5%;right:5%;overflow:auto}.flat-catalog button{margin:5px}.fps-museum canvas{touch-action:none}
+
+.fps-museum { min-height: 0; }
+.fps-museum header { padding: 16px clamp(14px, 3vw, 40px); }
+.fps-help { top: 88px; left: clamp(14px, 3vw, 40px); padding: 8px 12px; max-width: calc(100% - 28px); }
+.fps-help strong { color: #f0f8ff; font-size: 13px; }
+.fps-walk-status { margin-top: 4px; color: #a0e6fa; }
+.fps-walk-status:empty { margin-top: 0; }
+.fps-museum footer { padding-inline: clamp(14px, 3vw, 40px); pointer-events: none; }
+.fps-museum footer button { pointer-events: auto; }
+.fps-footer-tools { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; font-size: 11px; color: #e3edf5; }
+.fps-footer-tools button { font-size: 11px; padding: 5px 9px; }
+.fps-footer-tools button[aria-pressed="true"] { border-color: #5ce1ff; color: #b9f2ff; }
+.fps-museum nav button { justify-content: center; }
+.nearby-exhibits { position: absolute; right: clamp(14px, 3vw, 40px); top: 88px; display: grid; gap: 5px; max-width: min(260px, 40vw); }
+.nearby-exhibits button, .flat-catalog button { text-align: left; }
+.nearby-exhibits button { font-size: 12px; padding: 7px 10px; }
+.nearby-exhibits small, .flat-catalog small { display: block; margin-top: 3px; color: #b7d3e0; }
+.fps-dialog { color: #eaf4ff; padding: 0; max-height: calc(100dvh - 32px); max-width: calc(100vw - 32px); }
+.fps-dialog::backdrop { background: #040811ba; }
+.fps-dialog-content { padding: 24px; }
+.fps-dialog .close { margin: 0 0 8px 12px; }
+.fps-museum .flat-catalog { top: 92px; bottom: 20px; max-width: 850px; padding: 8px; }
+.flat-catalog h1 { font-size: clamp(30px, 5vw, 48px); }
+@media (max-width: 750px) {
+  .fps-help { top: 72px; }
+  .fps-help span { max-width: 260px; }
+  .nearby-exhibits { top: auto; bottom: 151px; left: 14px; max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fps-museum nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fps-museum nav button { font-size: 9px; letter-spacing: .2px; }
+}
