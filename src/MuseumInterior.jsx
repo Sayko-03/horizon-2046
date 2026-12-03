@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three'
+import MuseumSign from './MuseumSign'
 import { rooms } from './exhibits'
 import { benches, displayBases, displayPosition, envelope, galleryStops, galleryWalls, planters, reception, vestibuleWalls } from './museumLayout'
 
@@ -14,34 +15,6 @@ function Box({ at, size, color, glow = false, onClick }) {
 
 function Solid({ part }) {
   return <Box at={[part.x, part.h / 2, part.z]} size={[part.w, part.h, part.d]} color={part.color} onClick={event => event.stopPropagation()}/>
-}
-
-function Sign({ at, width, lines, accent = '#a9edff', rotation = 0 }) {
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 1024
-    canvas.height = 256
-    const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#0b1823'
-    ctx.fillRect(0, 0, 1024, 256)
-    ctx.fillStyle = accent
-    ctx.fillRect(0, 0, 1024, 8)
-    ctx.font = '600 76px Arial'
-    ctx.fillText(lines[0], 45, 111, 934)
-    ctx.fillStyle = '#e2eff5'
-    ctx.font = '42px Arial'
-    ctx.fillText(lines[1], 45, 190, 934)
-    const map = new CanvasTexture(canvas)
-    map.colorSpace = SRGBColorSpace
-    map.anisotropy = 4
-    return map
-  }, [accent, lines])
-  useEffect(() => () => texture.dispose(), [texture])
-
-  return <mesh position={at} rotation={[0, rotation, 0]}>
-    <planeGeometry args={[width, width / 4]}/>
-    <meshBasicMaterial map={texture} toneMapped={false}/>
-  </mesh>
 }
 
 function Floor({ onWalk }) {
@@ -93,14 +66,14 @@ function Concourse() {
     <Box at={[0, 6.8, 0]} size={[60, .28, 30]} color="#192a39"/>
     <Box at={[0, 5.62, 8.4]} size={[8.05, 2.38, .55]} color="#253a4b"/>
     <Box at={[0, 4.38, 8.4]} size={[8, .045, .6]} color="#a3dff0" glow/>
-    <Sign at={[0, 5.2, 8.69]} width={4.4} lines={['HORIZON 2046', 'Museum of Human Achievements']}/>
-    <Sign at={[0, 5.1, 8.09]} width={4.2} lines={['ENTRANCE', 'Return through the central passage']} rotation={Math.PI}/>
+    <MuseumSign at={[0, 5.2, 8.69]} width={4.4} lines={['HORIZON 2046', 'Museum of Human Achievements']}/>
+    <MuseumSign at={[0, 5.1, 8.09]} width={4.2} lines={['ENTRANCE', 'Return through the central passage']} rotation={Math.PI}/>
     <Box at={[0, 5.65, -8.65]} size={[60, 1.3, .61]} color="#293f50"/>
-    <Sign at={[0, 5.67, -8.33]} width={6.3} lines={['HORIZON 2046', 'Museum of Human Achievements']}/>
+    <MuseumSign at={[0, 5.67, -8.33]} width={6.3} lines={['HORIZON 2046', 'Museum of Human Achievements']}/>
     <Box at={[0, 6.19, -.6]} size={[5.4, .12, 16.5]} color="#2f4251"/>
     <Solid part={reception}/>
     <Box at={[reception.x, 1.06, reception.z]} size={[2.98, .06, 1.22]} color="#9faeb2"/>
-    <Sign at={[-3.2, .67, 6.53]} width={2.88} lines={['RECEPTION', 'Five galleries ahead']}/>
+    <MuseumSign at={[-3.2, .67, 6.53]} width={2.88} lines={['RECEPTION', 'Five galleries ahead']}/>
     {benches.map(bench => <group key={bench.x}>
       <Solid part={bench}/>
       <Box at={[bench.x, .57, bench.z]} size={[3.6, .14, 1.08]} color="#a98f73"/>
@@ -172,7 +145,7 @@ function Exhibit({ i, j, onInspect, reducedMotion }) {
   return <group position={[x, 0, z]} onClick={event => onInspect(event, i, j)}>
     <Box at={[0, .5, 0]} size={[1.6, 1, 1.55]} color={displayBases[i * 2 + j].color}/>
     <Box at={[0, .99, 0]} size={[1.59, .04, 1.54]} color={color} glow/>
-    <Sign at={[0, .68, .778]} width={1.5} lines={[title, `${year} · ${category}`]} accent={color}/>
+    <MuseumSign at={[0, .68, .778]} width={1.5} lines={[title, `${year} · ${category}`]} accent={color}/>
     <group ref={model} position={[0, 1.72, 0]}><Artifact room={i} variant={j} color={color}/></group>
     <mesh position={[0, 1.68, 0]}>
       <boxGeometry args={[1.59, 1.33, 1.54]}/>
@@ -186,8 +159,8 @@ function Gallery({ i, x, onInspect, reducedMotion }) {
   return <group>
     <Box at={[x, 5, -11.9]} size={[11.95, .22, 6.35]} color="#1d2d3a"/>
     <Box at={[x, 4.51, -8.65]} size={[6.6, .98, .6]} color="#1b2a36"/>
-    <Sign at={[x, 4.51, -8.34]} width={4.7} lines={[room.tag, room.name]} accent={room.color}/>
-    <Sign at={[x, 3.25, -14.78]} width={7.4} lines={[room.name, 'Historical archive / Speculative futures']} accent={room.color}/>
+    <MuseumSign at={[x, 4.51, -8.34]} width={4.7} lines={[room.tag, room.name]} accent={room.color}/>
+    <MuseumSign at={[x, 3.25, -14.78]} width={7.4} lines={[room.name, 'Historical archive / Speculative futures']} accent={room.color}/>
     {[-1, 1].map(side => <group key={side}>
       <Box at={[x + side * 3.32, 2.1, -8.335]} size={[.058, 4.15, .045]} color={room.color} glow/>
       <Box at={[x + side * 3.4, 4.86, -11.8]} size={[.2, .04, 4.8]} color="#dce8ed" glow/>
