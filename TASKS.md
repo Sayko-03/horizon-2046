@@ -41,3 +41,8 @@ The exhibit models are symbolic. Higher-detail models, exhibit research and cita
 
 ## Handoff
 Update completed tasks with actual evidence; do not mark planned functionality as complete. Do not merge main without approval. 
+
+## Premium design iteration
+- Added original procedural curved gallery frames, ceiling ribbons, architectural wall graphics and brighter stone/metal finishes inspired by contemporary future-museum architecture (not a replica).
+- Preserved existing collision geometry and FPS navigation. No third-party models or textures added.
+- Local navigation tests, lint and build passed before UI polish; visual and GPU checks remain pending. Exterior redesign and photorealistic assets remain open.

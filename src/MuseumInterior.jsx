@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three'
 import MuseumSign from './MuseumSign'
+import PremiumArchitecture from './PremiumArchitecture'
 import { rooms } from './exhibits'
 import { benches, displayBases, displayPosition, envelope, galleryStops, galleryWalls, planters, reception, vestibuleWalls } from './museumLayout'
 
@@ -9,7 +10,7 @@ function Box({ at, size, color, glow = false, onClick }) {
   return <mesh position={at} onClick={onClick}>
     <boxGeometry args={size}/>
     {glow ? <meshBasicMaterial color={color} toneMapped={false}/> :
-      <meshStandardMaterial color={color} roughness={.68} metalness={.16}/>}
+      <meshStandardMaterial color={color} roughness={.42} metalness={.2}/>}
   </mesh>
 }
 
@@ -22,7 +23,7 @@ function Floor({ onWalk }) {
     const tile = document.createElement('canvas')
     tile.width = tile.height = 256
     const ctx = tile.getContext('2d')
-    ctx.fillStyle = '#8d9ba3'
+    ctx.fillStyle = '#c6c5bd'
     ctx.fillRect(0, 0, 256, 256)
     let seed = 2046
     const random = () => {
@@ -30,10 +31,10 @@ function Floor({ onWalk }) {
       return seed / 4294967296
     }
     for (let i = 0; i < 5500; i++) {
-      ctx.fillStyle = i % 2 ? '#354b5c22' : '#e3edf52b'
+      ctx.fillStyle = i % 2 ? '#777e7820' : '#ffffff44'
       ctx.fillRect(random() * 256, random() * 256, 1 + random() * 3, 1 + random() * 2)
     }
-    ctx.strokeStyle = '#3e4e57'
+    ctx.strokeStyle = '#a5a9a5'
     ctx.lineWidth = 1.6
     ctx.strokeRect(0, 0, 256, 256)
     const map = new CanvasTexture(tile)
@@ -48,14 +49,14 @@ function Floor({ onWalk }) {
   return <>
     <mesh rotation={[-Math.PI / 2, 0, 0]} onClick={onWalk}>
       <planeGeometry args={[60, 30]}/>
-      <meshStandardMaterial map={stone} color="#879ca7" roughness={.83}/>
+      <meshStandardMaterial map={stone} color="#e5e4dc" roughness={.36} metalness={.12}/>
     </mesh>
     {[-1, 1].map(side => <group key={side}>
       <Box at={[side * 3.5, .012, 3]} size={[.035, .016, 23]} color="#81c6d5"/>
       <Box at={[0, .01, -3.8 + side * 1.45]} size={[56, .014, .032]} color="#638492"/>
     </group>)}
     {galleryStops.map(({ x }, i) => <group key={x}>
-      <Box at={[x, .012, -11.86]} size={[10.65, .016, 5.6]} color="#253440"/>
+      <Box at={[x, .012, -11.86]} size={[10.65, .016, 5.6]} color="#bdc4c3"/>
       <Box at={[x, .02, -8.65]} size={[6.55, .02, .085]} color={rooms[i].color}/>
     </group>)}
   </>
@@ -63,14 +64,14 @@ function Floor({ onWalk }) {
 
 function Concourse() {
   return <>
-    <Box at={[0, 6.8, 0]} size={[60, .28, 30]} color="#192a39"/>
-    <Box at={[0, 5.62, 8.4]} size={[8.05, 2.38, .55]} color="#253a4b"/>
+    <Box at={[0, 6.8, 0]} size={[60, .28, 30]} color="#dddcd5"/>
+    <Box at={[0, 5.62, 8.4]} size={[8.05, 2.38, .55]} color="#e6e3db"/>
     <Box at={[0, 4.38, 8.4]} size={[8, .045, .6]} color="#a3dff0" glow/>
     <MuseumSign at={[0, 5.2, 8.69]} width={4.4} lines={['HORIZON 2046', 'Museum of Human Achievements']}/>
     <MuseumSign at={[0, 5.1, 8.09]} width={4.2} lines={['ENTRANCE', 'Return through the central passage']} rotation={Math.PI}/>
-    <Box at={[0, 5.65, -8.65]} size={[60, 1.3, .61]} color="#293f50"/>
+    <Box at={[0, 5.65, -8.65]} size={[60, 1.3, .61]} color="#e5e2d9"/>
     <MuseumSign at={[0, 5.67, -8.33]} width={6.3} lines={['HORIZON 2046', 'Museum of Human Achievements']}/>
-    <Box at={[0, 6.19, -.6]} size={[5.4, .12, 16.5]} color="#2f4251"/>
+    <Box at={[0, 6.19, -.6]} size={[5.4, .12, 16.5]} color="#eae7df"/>
     <Solid part={reception}/>
     <Box at={[reception.x, 1.06, reception.z]} size={[2.98, .06, 1.22]} color="#9faeb2"/>
     <MuseumSign at={[-3.2, .67, 6.53]} width={2.88} lines={['RECEPTION', 'Five galleries ahead']}/>
@@ -91,11 +92,11 @@ function Concourse() {
       })}
     </group>)}
     {[-24, -12, 0, 12, 24].map(x => <group key={x}>
-      <Box at={[x, 6.35, -.6]} size={[.38, .55, 17]} color="#324655"/>
+      <Box at={[x, 6.35, -.6]} size={[.38, .55, 17]} color="#d0d5d3"/>
       <Box at={[x, 6.06, -.6]} size={[.12, .04, 16.5]} color="#c5e7ed" glow/>
     </group>)}
     {[-5.7, 5.7].map(z => <group key={z}>
-      <Box at={[0, 6.58, z]} size={[59, .36, .45]} color="#263a4a"/>
+      <Box at={[0, 6.58, z]} size={[59, .36, .45]} color="#d9ddda"/>
       <Box at={[0, 6.38, z]} size={[57, .04, .12]} color="#8aadbd" glow/>
     </group>)}
     <Box at={[0, 6.45, 11.8]} size={[7, .05, 2.2]} color="#c8e9f3" glow/>
@@ -157,30 +158,30 @@ function Exhibit({ i, j, onInspect, reducedMotion }) {
 function Gallery({ i, x, onInspect, reducedMotion }) {
   const room = rooms[i]
   return <group>
-    <Box at={[x, 5, -11.9]} size={[11.95, .22, 6.35]} color="#1d2d3a"/>
-    <Box at={[x, 4.51, -8.65]} size={[6.6, .98, .6]} color="#1b2a36"/>
+    <Box at={[x, 5, -11.9]} size={[11.95, .22, 6.35]} color="#e3e1d9"/>
+    <Box at={[x, 4.51, -8.65]} size={[6.6, .98, .6]} color="#c6cecc"/>
     <MuseumSign at={[x, 4.51, -8.34]} width={4.7} lines={[room.tag, room.name]} accent={room.color}/>
     <MuseumSign at={[x, 3.25, -14.78]} width={7.4} lines={[room.name, 'Historical archive / Speculative futures']} accent={room.color}/>
     {[-1, 1].map(side => <group key={side}>
       <Box at={[x + side * 3.32, 2.1, -8.335]} size={[.058, 4.15, .045]} color={room.color} glow/>
       <Box at={[x + side * 3.4, 4.86, -11.8]} size={[.2, .04, 4.8]} color="#dce8ed" glow/>
-      <Box at={[x + side * 4.57, 2.15, -14.75]} size={[1.1, 4.18, .13]} color={side === 1 ? '#394b58' : '#2b3c4b'}/>
+      <Box at={[x + side * 4.57, 2.15, -14.75]} size={[1.1, 4.18, .13]} color={side === 1 ? '#aabbbf' : '#b9c9cb'}/>
     </group>)}
-    <pointLight position={[x, 4, -12.4]} color={room.color} intensity={25} distance={9}/>
+    <pointLight position={[x, 4, -12.4]} color="#fff1db" intensity={20} distance={9}/>
     {[0, 1].map(j => <Exhibit key={j} i={i} j={j} onInspect={onInspect} reducedMotion={reducedMotion}/>)}
   </group>
 }
 
 export default function MuseumInterior({ onWalk, onInspect, reducedMotion }) {
   return <>
-    <color attach="background" args={['#101b26']}/>
-    <fog attach="fog" args={['#20313f', 25, 75]}/>
-    <ambientLight intensity={.48} color="#aec1d2"/>
-    <hemisphereLight args={['#daeefa', '#465765', 2.2]}/>
-    <directionalLight position={[3, 12, 8]} intensity={1.65} color="#d4eafa"/>
+    <color attach="background" args={['#c5d2d8']}/>
+    <fog attach="fog" args={['#ced9df', 25, 75]}/>
+    <ambientLight intensity={.65} color="#ffffff"/>
+    <hemisphereLight args={['#daeefa', '#a5a19a', 2.2]}/>
+    <directionalLight position={[3, 12, 8]} intensity={1.65} color="#fff4df"/>
     <Floor onWalk={onWalk}/>
     {[...envelope, ...vestibuleWalls, ...galleryWalls].map(part => <Solid key={`${part.x},${part.z}`} part={part}/>)}
-    <Concourse/>
+    <Concourse/><PremiumArchitecture/>
     {galleryStops.map(({ x }, i) => <Gallery key={x} i={i} x={x} onInspect={onInspect} reducedMotion={reducedMotion}/>)}
   </>
 }
