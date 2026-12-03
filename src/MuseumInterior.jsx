@@ -1,187 +1,25 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three'
+import { DoubleSide, LatheGeometry, Vector2 } from 'three'
+import { Environment, Lightformer } from '@react-three/drei'
 import MuseumSign from './MuseumSign'
-import PremiumArchitecture from './PremiumArchitecture'
+import { angles, polar, displayPosition, innerRadius, outerRadius, reception } from './museumLayout'
 import { rooms } from './exhibits'
-import { benches, displayBases, displayPosition, envelope, galleryStops, galleryWalls, planters, reception, vestibuleWalls } from './museumLayout'
-
-function Box({ at, size, color, glow = false, onClick }) {
-  return <mesh position={at} onClick={onClick}>
-    <boxGeometry args={size}/>
-    {glow ? <meshBasicMaterial color={color} toneMapped={false}/> :
-      <meshStandardMaterial color={color} roughness={.42} metalness={.2}/>}
-  </mesh>
-}
-
-function Solid({ part }) {
-  return <Box at={[part.x, part.h / 2, part.z]} size={[part.w, part.h, part.d]} color={part.color} onClick={event => event.stopPropagation()}/>
-}
-
-function Floor({ onWalk }) {
-  const stone = useMemo(() => {
-    const tile = document.createElement('canvas')
-    tile.width = tile.height = 256
-    const ctx = tile.getContext('2d')
-    ctx.fillStyle = '#c6c5bd'
-    ctx.fillRect(0, 0, 256, 256)
-    let seed = 2046
-    const random = () => {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-      return seed / 4294967296
-    }
-    for (let i = 0; i < 5500; i++) {
-      ctx.fillStyle = i % 2 ? '#777e7820' : '#ffffff44'
-      ctx.fillRect(random() * 256, random() * 256, 1 + random() * 3, 1 + random() * 2)
-    }
-    ctx.strokeStyle = '#a5a9a5'
-    ctx.lineWidth = 1.6
-    ctx.strokeRect(0, 0, 256, 256)
-    const map = new CanvasTexture(tile)
-    map.colorSpace = SRGBColorSpace
-    map.wrapS = map.wrapT = RepeatWrapping
-    map.repeat.set(30, 15)
-    map.anisotropy = 4
-    return map
-  }, [])
-  useEffect(() => () => stone.dispose(), [stone])
-
-  return <>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} onClick={onWalk}>
-      <planeGeometry args={[60, 30]}/>
-      <meshStandardMaterial map={stone} color="#e5e4dc" roughness={.36} metalness={.12}/>
-    </mesh>
-    {[-1, 1].map(side => <group key={side}>
-      <Box at={[side * 3.5, .012, 3]} size={[.035, .016, 23]} color="#81c6d5"/>
-      <Box at={[0, .01, -3.8 + side * 1.45]} size={[56, .014, .032]} color="#638492"/>
-    </group>)}
-    {galleryStops.map(({ x }, i) => <group key={x}>
-      <Box at={[x, .012, -11.86]} size={[10.65, .016, 5.6]} color="#bdc4c3"/>
-      <Box at={[x, .02, -8.65]} size={[6.55, .02, .085]} color={rooms[i].color}/>
-    </group>)}
-  </>
-}
-
-function Concourse() {
-  return <>
-    <Box at={[0, 6.8, 0]} size={[60, .28, 30]} color="#dddcd5"/>
-    <Box at={[0, 5.62, 8.4]} size={[8.05, 2.38, .55]} color="#e6e3db"/>
-    <Box at={[0, 4.38, 8.4]} size={[8, .045, .6]} color="#a3dff0" glow/>
-    <MuseumSign at={[0, 5.2, 8.69]} width={4.4} lines={['HORIZON 2046', 'Museum of Human Achievements']}/>
-    <MuseumSign at={[0, 5.1, 8.09]} width={4.2} lines={['ENTRANCE', 'Return through the central passage']} rotation={Math.PI}/>
-    <Box at={[0, 5.65, -8.65]} size={[60, 1.3, .61]} color="#e5e2d9"/>
-    <MuseumSign at={[0, 5.67, -8.33]} width={6.3} lines={['HORIZON 2046', 'Museum of Human Achievements']}/>
-    <Box at={[0, 6.19, -.6]} size={[5.4, .12, 16.5]} color="#eae7df"/>
-    <Solid part={reception}/>
-    <Box at={[reception.x, 1.06, reception.z]} size={[2.98, .06, 1.22]} color="#9faeb2"/>
-    <MuseumSign at={[-3.2, .67, 6.53]} width={2.88} lines={['RECEPTION', 'Five galleries ahead']}/>
-    {benches.map(bench => <group key={bench.x}>
-      <Solid part={bench}/>
-      <Box at={[bench.x, .57, bench.z]} size={[3.6, .14, 1.08]} color="#a98f73"/>
-    </group>)}
-    {planters.map(planter => <group key={planter.x}>
-      <Solid part={planter}/>
-      <Box at={[planter.x, .63, planter.z]} size={[1.4, .04, 1.4]} color="#172b28"/>
-      {Array.from({length: 7}, (_, i) => {
-        const angle = i * Math.PI * 2 / 7
-        return <mesh key={i} position={[planter.x + .31 * Math.cos(angle), 1, planter.z + .31 * Math.sin(angle)]}
-          rotation={[.3 * Math.sin(angle), angle, -.3 * Math.cos(angle)]} scale={[.24, .64 + i % 3 * .13, .13]}>
-          <icosahedronGeometry args={[1, 1]}/>
-          <meshStandardMaterial color={i % 2 ? '#447764' : '#679681'} roughness={.9}/>
-        </mesh>
-      })}
-    </group>)}
-    {[-24, -12, 0, 12, 24].map(x => <group key={x}>
-      <Box at={[x, 6.35, -.6]} size={[.38, .55, 17]} color="#d0d5d3"/>
-      <Box at={[x, 6.06, -.6]} size={[.12, .04, 16.5]} color="#c5e7ed" glow/>
-    </group>)}
-    {[-5.7, 5.7].map(z => <group key={z}>
-      <Box at={[0, 6.58, z]} size={[59, .36, .45]} color="#d9ddda"/>
-      <Box at={[0, 6.38, z]} size={[57, .04, .12]} color="#8aadbd" glow/>
-    </group>)}
-    <Box at={[0, 6.45, 11.8]} size={[7, .05, 2.2]} color="#c8e9f3" glow/>
-  </>
-}
-
-function Artifact({ room, variant, color }) {
-  const detail = variant ? '#e2eef1' : color
-  if (room === 0) return <group rotation={[.24, 0, .32]}>
-    <Box at={[0, 0, 0]} size={[.82, .25, .82]} color="#192e40"/>
-    <Box at={[0, .15, 0]} size={[.46, .08, .46]} color={detail} glow/>
-    {[-.3, -.15, 0, .15, .3].map(x => <group key={x}>
-      <Box at={[x, -.03, 0]} size={[.045, .055, 1.02]} color={color}/>
-      <Box at={[0, -.03, x]} size={[1.02, .055, .045]} color={color}/>
-    </group>)}
-  </group>
-  if (room === 1) return Array.from({length: 11}, (_, i) =>
-    <group key={i} position={[0, (i - 5) * .105, 0]} rotation={[0, i * .55, 0]}>
-      <Box at={[0, 0, 0]} size={[.47, .025, .025]} color={detail}/>
-      {[-1, 1].map(side => <mesh key={side} position={[side * .25, 0, 0]}>
-        <sphereGeometry args={[.07, 10, 8]}/><meshStandardMaterial color={color}/>
-      </mesh>)}
-    </group>)
-  if (room === 2) return <>
-    <mesh><icosahedronGeometry args={[.49, 2]}/><meshStandardMaterial color={detail} flatShading roughness={.56}/></mesh>
-    <mesh rotation={[1.2, .5, 0]}><torusGeometry args={[.65, .022, 8, 36]}/><meshBasicMaterial color={color}/></mesh>
-  </>
-  if (room === 3) return Array.from({length: 7}, (_, i) =>
-    <mesh key={i} position={i === 6 ? [0, 0, 0] : [Math.cos(i * Math.PI / 3) * .34, Math.sin(i * Math.PI / 3) * .34, 0]}
-      rotation={[Math.PI / 2, 0, 0]}>
-      <cylinderGeometry args={[.188, .188, .08, 6]}/><meshStandardMaterial color={variant ? color : '#e4b969'} metalness={.4} roughness={.32}/>
-    </mesh>)
-  return [-1, 0, 1].map(side => <group key={side} position={[side * .33, Math.abs(side) * -.1, 0]}>
-    <mesh position={[0, .27, 0]}><sphereGeometry args={[.105, 12, 8]}/><meshStandardMaterial color={detail}/></mesh>
-    <mesh><capsuleGeometry args={[.095, .22, 4, 8]}/><meshStandardMaterial color={color}/></mesh>
-  </group>)
-}
-
-function Exhibit({ i, j, onInspect, reducedMotion }) {
-  const model = useRef()
-  const { x, z } = displayPosition(i, j)
-  const { color, items } = rooms[i]
-  const [year, title, category] = items[j]
-  useFrame((_, delta) => {
-    if (!reducedMotion) model.current.rotation.y += Math.min(delta, .05) * .32
-  })
-  return <group position={[x, 0, z]} onClick={event => onInspect(event, i, j)}>
-    <Box at={[0, .5, 0]} size={[1.6, 1, 1.55]} color={displayBases[i * 2 + j].color}/>
-    <Box at={[0, .99, 0]} size={[1.59, .04, 1.54]} color={color} glow/>
-    <MuseumSign at={[0, .68, .778]} width={1.5} lines={[title, `${year} · ${category}`]} accent={color}/>
-    <group ref={model} position={[0, 1.72, 0]}><Artifact room={i} variant={j} color={color}/></group>
-    <mesh position={[0, 1.68, 0]}>
-      <boxGeometry args={[1.59, 1.33, 1.54]}/>
-      <meshBasicMaterial transparent opacity={0} depthWrite={false}/>
-    </mesh>
-  </group>
-}
-
-function Gallery({ i, x, onInspect, reducedMotion }) {
-  const room = rooms[i]
-  return <group>
-    <Box at={[x, 5, -11.9]} size={[11.95, .22, 6.35]} color="#e3e1d9"/>
-    <Box at={[x, 4.51, -8.65]} size={[6.6, .98, .6]} color="#c6cecc"/>
-    <MuseumSign at={[x, 4.51, -8.34]} width={4.7} lines={[room.tag, room.name]} accent={room.color}/>
-    <MuseumSign at={[x, 3.25, -14.78]} width={7.4} lines={[room.name, 'Historical archive / Speculative futures']} accent={room.color}/>
-    {[-1, 1].map(side => <group key={side}>
-      <Box at={[x + side * 3.32, 2.1, -8.335]} size={[.058, 4.15, .045]} color={room.color} glow/>
-      <Box at={[x + side * 3.4, 4.86, -11.8]} size={[.2, .04, 4.8]} color="#dce8ed" glow/>
-      <Box at={[x + side * 4.57, 2.15, -14.75]} size={[1.1, 4.18, .13]} color={side === 1 ? '#aabbbf' : '#b9c9cb'}/>
-    </group>)}
-    <pointLight position={[x, 4, -12.4]} color="#fff1db" intensity={20} distance={9}/>
-    {[0, 1].map(j => <Exhibit key={j} i={i} j={j} onInspect={onInspect} reducedMotion={reducedMotion}/>)}
-  </group>
-}
-
-export default function MuseumInterior({ onWalk, onInspect, reducedMotion }) {
-  return <>
-    <color attach="background" args={['#c5d2d8']}/>
-    <fog attach="fog" args={['#ced9df', 25, 75]}/>
-    <ambientLight intensity={.65} color="#ffffff"/>
-    <hemisphereLight args={['#daeefa', '#a5a19a', 2.2]}/>
-    <directionalLight position={[3, 12, 8]} intensity={1.65} color="#fff4df"/>
-    <Floor onWalk={onWalk}/>
-    {[...envelope, ...vestibuleWalls, ...galleryWalls].map(part => <Solid key={`${part.x},${part.z}`} part={part}/>)}
-    <Concourse/><PremiumArchitecture/>
-    {galleryStops.map(({ x }, i) => <Gallery key={x} i={i} x={x} onInspect={onInspect} reducedMotion={reducedMotion}/>)}
-  </>
-}
+const TAU=Math.PI*2
+function Ring({r,w,y,color='#d9e0df',metal=.45}){return <mesh rotation={[-Math.PI/2,0,0]} position={[0,y,0]}><ringGeometry args={[r-w/2,r+w/2,128]}/><meshStandardMaterial color={color} metalness={metal} roughness={.3} side={DoubleSide}/></mesh>}
+function Shell(){const geometry=useMemo(()=>new LatheGeometry(Array.from({length:45},(_,i)=>{const t=i/44*Math.PI;return new Vector2(15+8*Math.cos(t),3+8*Math.sin(t))}),128),[]);return <mesh geometry={geometry}><meshStandardMaterial color="#e2e5e1" side={DoubleSide} metalness={.25} roughness={.35}/></mesh>}
+function Rail(){return <group>{[.12,1.1].map(y=><mesh key={y} position={[0,y,0]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[innerRadius,.045,8,128]}/><meshStandardMaterial color="#aebfc4" metalness={.8} roughness={.25}/></mesh>)}{Array.from({length:48},(_,i)=>{const p=polar(innerRadius,i*TAU/48);return <mesh key={i} position={[p.x,.55,p.z]}><cylinderGeometry args={[.035,.035,1.1,8]}/><meshStandardMaterial color="#9daeb5" metalness={.7}/></mesh>})}<mesh position={[0,.58,0]}><cylinderGeometry args={[innerRadius,innerRadius,1.02,128,1,true]}/><meshPhysicalMaterial color="#a8d9e6" transparent opacity={.22} side={DoubleSide} depthWrite={false} roughness={.12}/></mesh></group>}
+function Display({i,j,onInspect,reducedMotion}){const p=displayPosition(i,j),room=rooms[i],ref=useRef();useFrame((_,d)=>{if(!reducedMotion&&ref.current)ref.current.rotation.y+=d*.18});return <group position={[p.x,0,p.z]} rotation={[0,-angles[i],0]} onClick={e=>onInspect(e,i,j)}><mesh position={[0,.5,0]}><boxGeometry args={[1.6,1,1.55]}/><meshStandardMaterial color="#e9e7df" roughness={.36}/></mesh><mesh position={[0,1.03,0]}><boxGeometry args={[1.55,.06,1.5]}/><meshStandardMaterial color="#8d9fa6" metalness={.8}/></mesh><group ref={ref} position={[0,1.65,0]}>{i===0?<mesh><torusKnotGeometry args={[.39,.12,96,12]}/><meshStandardMaterial color={room.color} metalness={.8} roughness={.25}/></mesh>:i===1?<group>{Array.from({length:12},(_,k)=><mesh key={k} position={[Math.cos(k*.7)*.28,(k-6)*.09,Math.sin(k*.7)*.28]}><sphereGeometry args={[.1,16,12]}/><meshStandardMaterial color={room.color}/></mesh>)}</group>:i===2?<mesh><sphereGeometry args={[.45,32,24]}/><meshStandardMaterial color="#569b72" roughness={.5}/></mesh>:i===3?<mesh><icosahedronGeometry args={[.5,1]}/><meshStandardMaterial color="#b7c7d0" metalness={.85} roughness={.25}/></mesh>:<mesh><torusGeometry args={[.42,.1,16,48]}/><meshStandardMaterial color={room.color} metalness={.4}/></mesh>}</group><MuseumSign at={[0,.73,.785]} width={1.48} lines={[room.items[j][1],String(room.items[j][0])]} accent={room.color}/></group>}
+export default function MuseumInterior({onWalk,onInspect,reducedMotion}){return <>
+<color attach="background" args={['#d4e5ed']}/><hemisphereLight args={['#f5fcff','#b3b0a4',2.4]}/><directionalLight position={[5,18,7]} intensity={2.2} color="#fff5e3"/>
+<Environment resolution={128}><Lightformer intensity={3} position={[0,12,0]} rotation={[Math.PI/2,0,0]} scale={[30,30,1]}/><Lightformer intensity={2} position={[0,5,-20]} scale={[30,10,1]}/></Environment>
+<mesh rotation={[-Math.PI/2,0,0]} onClick={onWalk}><ringGeometry args={[innerRadius,outerRadius,128]}/><meshStandardMaterial color="#d4d2c8" roughness={.32} metalness={.12}/></mesh>
+<Shell/><Rail/><mesh position={[0,1.5,0]}><cylinderGeometry args={[23,23,3,128,1,true]}/><meshStandardMaterial color="#dfe3df" side={DoubleSide} roughness={.4} metalness={.25}/></mesh>
+{[8,12,16,21.8].map(r=><Ring key={r} r={r} w={.04} y={.012}/>)}
+{[12,16,20].map((r,i)=><mesh key={r} rotation={[Math.PI/2,0,0]} position={[0,8.4-i*.65,0]}><torusGeometry args={[r,.045,8,128]}/><meshBasicMaterial color="#f8fcff" toneMapped={false}/></mesh>)}
+<mesh position={[0,-1.2,0]}><cylinderGeometry args={[6.9,6.9,.3,96]}/><meshStandardMaterial color="#587d67" roughness={.95}/></mesh>
+{Array.from({length:25},(_,i)=>{const p=polar(1.4+(i%4)*1.2,i*2.4);return <mesh key={i} position={[p.x,-.8+(i%3)*.1,p.z]} scale={[.55,.7+(i%3)*.2,.55]}><sphereGeometry args={[1,12,10]}/><meshStandardMaterial color={['#426d55','#73957a','#9bad78'][i%3]} roughness={1}/></mesh>})}
+{angles.map((a,i)=>{const p=polar(21.7,a);return <group key={a}><group position={[p.x*.97,3.1,p.z*.97]} rotation={[0,-a,0]}><MuseumSign at={[0,0,0]} width={5} lines={[rooms[i].name,'HORIZON / 0'+(i+1)]} accent={rooms[i].color}/></group>{[0,1].map(j=><Display key={j} i={i} j={j} onInspect={onInspect} reducedMotion={reducedMotion}/>)}<pointLight position={[p.x*.8,5,p.z*.8]} intensity={18} distance={12} color="#fff4e5"/></group>})}
+<mesh position={[reception.x,.52,reception.z]}><boxGeometry args={[reception.w,1.04,reception.d]}/><meshStandardMaterial color="#e7e5dd" metalness={.3}/></mesh>
+<MuseumSign at={[0,3.5,22]} rotation={Math.PI} width={5} lines={['HORIZON 2046','THE FUTURE IS HUMAN']}/>
+</>}

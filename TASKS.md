@@ -46,3 +46,7 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 - Added original procedural curved gallery frames, ceiling ribbons, architectural wall graphics and brighter stone/metal finishes inspired by contemporary future-museum architecture (not a replica).
 - Preserved existing collision geometry and FPS navigation. No third-party models or textures added.
 - Local navigation tests, lint and build passed before UI polish; visual and GPU checks remain pending. Exterior redesign and photorealistic assets remain open.
+
+## Landmark architecture experiment
+- Replaced rectangular FPS floor plan with a radial exhibition promenade, curved shell, central planted void, glass guardrail and procedural studio reflections. Inspired by Killa Design's Museum of the Future concept: https://www.killadesign.com/portfolio/museum-of-the-future/ (original geometry, not a replica).
+- Updated navigation bounds and tests to reflect annular floor plan. All six destinations connected in unit tests; visual inspection and browser/GPU performance still pending. The legacy exterior has not been redesigned.
