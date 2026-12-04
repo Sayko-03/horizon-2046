@@ -98,3 +98,8 @@
 .station-preview .station-preview-hint { margin: 0; font-size: .8rem; }
 .station-preview-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 .station-preview-actions button { margin: 0; padding: 6px 10px; font-size: .8rem; }
+
+.station-preview-actions { justify-content: flex-end; }
+.station-context { margin: 10px 0 16px; padding: 10px 14px; border-left: 2px solid #376c83; background: #e6ebea; border-radius: 0 8px 8px 0; }
+.station-context h2 { font-size: 1rem; margin: 0 0 5px; }
+.station-context p { margin: 0; line-height: 1.55; }

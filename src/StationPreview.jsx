@@ -52,17 +52,13 @@ export default function StationPreview({ world, model }) {
     orbit.update()
   }
   return <div className="station-preview">
-    <div className="station-preview-viewport" role="region" aria-label="Interactive 3D model">
+    <div className="station-preview-viewport" role="region" tabIndex={0} aria-label="Interactive 3D model. Use left and right arrows to rotate, plus and minus to zoom." onKeyDown={event => { const keys = { ArrowLeft: [-Math.PI / 12, 1], ArrowRight: [Math.PI / 12, 1], "+": [0, .85], "-": [0, 1.18] }; if (keys[event.key]) { event.preventDefault(); adjustView(...keys[event.key]) } }}>
       <Canvas frameloop="demand" dpr={1} camera={{ position: [2, 1.3, 3.1], fov: 36 }}>
         <PreviewScene world={world} model={model} controls={controls}/>
       </Canvas>
     </div>
     <p className="station-preview-hint">Drag to rotate · Scroll to zoom · Pinch on touchscreens</p>
     <section className="station-preview-actions" aria-label="Model view controls">
-      <button onClick={() => adjustView(-Math.PI / 6)}>Rotate left</button>
-      <button onClick={() => adjustView(Math.PI / 6)}>Rotate right</button>
-      <button aria-label="Zoom in" onClick={() => adjustView(0, .8)}>Zoom +</button>
-      <button aria-label="Zoom out" onClick={() => adjustView(0, 1.25)}>Zoom −</button>
       <button onClick={() => controls.current?.reset()}>Reset view</button>
     </section>
   </div>

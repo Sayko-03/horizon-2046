@@ -7,7 +7,7 @@ const StationPreview = lazy(() => import('./StationPreview'))
 export default function StationDialog({ world, number, close }) {
   const ref = useRef()
   const [preview, setPreview] = useState(false)
-  const { name, label, description, model } = stationRecords[world][number]
+  const { name, label, description, details, model } = stationRecords[world][number]
   useEffect(() => {
     const dialog = ref.current
     const trigger = document.activeElement
@@ -24,6 +24,7 @@ export default function StationDialog({ world, number, close }) {
     <h1 id="station-title">{name}</h1>
     <p className="station-category">{label}</p>
     <p>{description}</p>
+    {details && <section className="station-context"><h2>Why it matters</h2><p>{details}</p></section>}
     {model && <button aria-expanded={preview} onClick={() => setPreview(value => !value)}>
       {preview ? 'Hide model' : 'Inspect 3D model'}
     </button>}

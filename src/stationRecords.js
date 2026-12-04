@@ -1,5 +1,6 @@
 import { stationSets } from './stationData.js'
 import { stationExhibits } from './stationExhibits.js'
+import { stationDetails } from './stationDetails.js'
 
 const installations = [
   ['Concept demonstration', 'Follow the signals through a network. Connections carry and combine information as a model processes its input.'],
@@ -34,5 +35,5 @@ export const stationRecords = stationSets.map((stations, world) => stations.map(
     position: { x: 0, r: 39 },
   }
   const [model, description] = stationExhibits[world][index - 1]
-  return { ...station, label: dated[station.name] ?? 'Concept demonstration', model, description, position: station }
+  return { ...station, label: dated[station.name] ?? 'Concept demonstration', model, description, details: stationDetails[world][index - 1], position: station }
 }))

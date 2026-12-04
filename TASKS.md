@@ -101,3 +101,5 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 ## Station viewer interaction fix
 - Restored direct orbit drag, scroll zoom and touch pinch for existing station previews. Added automatic model framing, reset and keyboard-operable rotate/zoom buttons. On-demand rendering and lazy loading are retained.
 - Verified on local headless Edge (Climate Choices, accessible catalog): drag and wheel changed rendered canvas, Reset view restored identical screenshot, no runtime exceptions. Touch gestures and other station previews not separately browser-tested.
+
+- Simplified model controls to Reset view only, retaining keyboard shortcuts, pointer orbit and wheel zoom. Added educational context for all 64 intermediate exhibits.
