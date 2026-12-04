@@ -23,5 +23,5 @@ export default function MuseumInterior({onWalk,onInspect,reducedMotion,world,ent
 </>}
 {world<0?<TemporalHub enter={enter} reduced={reducedMotion}/>:angles.map((a,i)=>i===world&&<group key={a}><ReturnGate i={i} enter={enter} reduced={reducedMotion}/><DepartmentRoom i={i} onWalk={onWalk}/><Suspense fallback={null}><DepartmentStations i={i} reduced={reducedMotion} talk={talk} active={active} inspect={onInspect}/></Suspense><LivingInstallations i={i} reduced={reducedMotion}/></group>)}
 <mesh position={[reception.x,.52,reception.z]}><boxGeometry args={[reception.w,1.04,reception.d]}/><meshStandardMaterial color="#e7e5dd" metalness={.3}/></mesh>
-<MuseumSign at={[0,3.5,22]} rotation={Math.PI} width={5} lines={['HORIZON 2046','THE FUTURE IS HUMAN']}/>
+<MuseumSign at={[0,3.5,22]} rotation={Math.PI} width={5} lines={['MEMENTO','REMEMBER TOMORROW']}/>
 </>}

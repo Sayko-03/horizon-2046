@@ -1,0 +1,13 @@
+# MEMENTO — Défi Brandak / Nuit de l'Info 2026
+
+Équipe EPI The Last of Us. Source : [pack officiel](https://www.brandak.app/fr/p/chl4UMzBx3zw?sample=n2i).
+
+## Designs intégrés
+- **Welcome to MEMENTO** (première visite, puis bouton Welcome) : export réel `brandak-scr-onb-explore-explorer-2046.png`, catégorie Illustrations d’onboarding. La boussole introduit la mission, avec accès direct au musée, au guide et au catalogue accessible.
+- **Lost Memory** (Memories, accessible depuis l'en-tête) : export réel `brandak-scr-spot-search-explorer-2046.png`, catégorie États vides et erreurs, illustration de recherche sans résultat. Détournement : au lieu d'un résultat absent, l'illustration signale un souvenir manquant dans le récit. Le bouton Recover memory dirige vers le premier département dont le fragment manque ; en catalogue accessible il ouvre une exposition de ce département. L'état disparaît lorsque tous les fragments sont collectés.
+- **Explorer Guide** (Guide, accessible depuis l'en-tête et Guided tour) : export réel `brandak-scr-tuto-how-explorer-2046.png`, catégorie Tutoriels et aide. L'illustration en trois étapes accompagne les instructions Enter, Explore, Recover, ainsi que les commandes réelles de déplacement.
+
+Les trois exports personnalisés sont conservés sans redessin dans public/brandak. L'identité MEMENTO utilise le logo validé et les couleurs existantes du musée (ardoise, bleu acier, ivoire, accents cyan et or). Les contrôles restent du HTML accessible ; les images accompagnent le texte, ne le remplacent pas.
+
+## Vérification pour le jury
+Depuis le lien public, ouvrir Welcome, Guide, puis Memories et Recover memory. Inspecter une exposition ou collecter un cristal, puis vérifier la progression. Les captures doivent être réalisées sur la version réellement déployée. Le déploiement public n'est pas revendiqué à ce stade. Compléter avec le lien final et la vérification navigateur après fusion par l'équipe.

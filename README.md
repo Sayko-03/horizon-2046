@@ -1,4 +1,4 @@
-# HORIZON 2046
+# MEMENTO
 
 First-person interactive 3D museum of human achievements, 2006–2046. Nuit de l'Info 2026 prototype.
 
