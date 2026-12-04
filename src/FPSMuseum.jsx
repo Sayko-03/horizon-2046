@@ -13,7 +13,7 @@ const reaches = (position, target) => Math.hypot(position.x - target.x, position
 const angleDifference = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 const initialCamera = { position: [entrance.x, eyeHeight, entrance.z], fov: 66, near: .07, far: 85 }
 
-function World({ destination, inspect, paused, reducedMotion, onLocation, onWalkStatus, onPosition, fragments, collect, unlocked, openSecret, world, enter }) {
+function World({ destination, inspect, paused, reducedMotion, onLocation, onWalkStatus, onPosition, fragments, collect, unlocked, openSecret, world, enter, talk }) {
   const get = useThree(state => state.get)
   const canvas = useThree(state => state.gl.domElement)
   const route = useRef([])
@@ -185,7 +185,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
   }
 
   return <>
-    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion} world={world} enter={i=>{if(!paused&&!suppressClick.current)enter(i)}}/><MemoryMarkers world={world} fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,memoryPosition(i))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
+    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion} world={world} talk={id=>{if(!paused&&!suppressClick.current)talk(id)}} enter={i=>{if(!paused&&!suppressClick.current)enter(i)}}/><MemoryMarkers world={world} fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,memoryPosition(i))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
     <mesh ref={marker} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[.2, .28, 32]}/>
       <meshBasicMaterial color="#9eedff" toneMapped={false}/>

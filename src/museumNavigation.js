@@ -1,10 +1,10 @@
-import { solids, roomWalls, installationSolids, innerRadius, outerRadius, galleryAt, angles } from './museumLayout.js'
+import { solids, roomWalls, labSolids, installationSolids, innerRadius, outerRadius, galleryAt, angles } from './museumLayout.js'
 
 const radius = .32
 const grid = .5
 const minRadius=innerRadius+radius
 const maxRadius=outerRadius-radius
-const walls = [...solids,...[...roomWalls,...installationSolids].map(w=>({...w,x:w.lx,z:w.r,angle:w.a}))].map(({ x, z, w, d, angle }) => ({ angle,
+const walls = [...solids,...[...roomWalls,...labSolids,...installationSolids].map(w=>({...w,x:w.lx,z:w.r,angle:w.a}))].map(({ x, z, w, d, angle }) => ({ angle,
   left: x - w / 2 - radius,
   right: x + w / 2 + radius,
   back: z - d / 2 - radius,
@@ -32,6 +32,7 @@ export function canWalk(from, to,world) {
   const t=Math.max(0,Math.min(1,-(from.x*dx+from.z*dz)/(dx*dx+dz*dz||1)))
   if(Math.hypot(from.x+t*dx,from.z+t*dz)<=minRadius)return false
   return walls.every(wall => {
+    if(world!==undefined&&wall.angle!==undefined&&(world<0||wall.angle!==angles[world]))return true;
     const f=local(from,wall),g=local(to,wall)
     const [nearX, farX] = axisInterval(f.x, g.x, wall.left, wall.right)
     const [nearZ, farZ] = axisInterval(f.z, g.z, wall.back, wall.front)

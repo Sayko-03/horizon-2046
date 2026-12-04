@@ -1,0 +1,9 @@
+export const labZones=[
+{name:'Arrival Portal',x:0,r:19},{name:'Welcome Center',x:-5.6,r:22},{name:'AI History',x:5.6,r:22},{name:'Robotics Lab',x:-5.6,r:28},{name:'Drone Testing Bay',x:5.6,r:28},{name:'Quantum Chamber',x:-5.6,r:34},{name:'Machine Vision',x:5.6,r:34},{name:'Human-AI Collaboration',x:5.6,r:40},{name:'Ethics Lab',x:-5.6,r:40},{name:'Intelligence Core',x:0,r:46}]
+export const labNPCs=[
+{name:'NOVA',role:'AI Guide',x:-6.5,r:23,zone:1,hello:'Welcome to the Intelligence Lab. Explore the ten stations and discover the human story of AI.',choices:[['Show me the history','Zone 03 follows the evolution of AI.'],['Where is the core?','Follow the central corridor to Zone 10.']]},
+{name:'AX-07',role:'Robotics Assistant',x:-6.5,r:29,zone:3,hello:'Our machines are designed to assist people, not replace their judgment.',choices:[['How do robots work?','Sensors collect information; controllers compute actions; actuators move the machine.'],['Where are the drones?','Zone 05 is across the corridor.']]},
+{name:'Q-12',role:'Quantum Lab Assistant',x:-6.5,r:35,zone:5,hello:'Quantum computers use quantum states to process information. They are not faster for every task.',choices:[['What is a qubit?','A qubit can be prepared in a superposition of two basis states.'],['What might change by 2046?','Our future exhibition imagines useful fault-tolerant systems.']]},
+{name:'IRIS',role:'Ethics Assistant',x:-6.5,r:41,zone:8,hello:'Technology needs human responsibility. Consider this: should an AI system make a high-stakes decision alone?',choices:[['Require human review','Human oversight and accountability are important safeguards.'],['Let AI decide alone','Consider errors, bias and how affected people could challenge decisions.']]}
+]
+export const labFixtures=labZones.slice(1,9).map(z=>({x:z.x,r:z.r,w:3.1,d:2.1}))

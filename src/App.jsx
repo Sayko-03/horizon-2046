@@ -1,3 +1,6 @@
+import LabNPCDialog from './LabNPCDialog'
+import {labZones,labNPCs} from './intelligenceLayout'
+import {localPoint} from './museumLayout'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Float, RoundedBox } from '@react-three/drei'
@@ -88,6 +91,7 @@ export default function App() {
  const [walkStatus, setWalkStatus] = useState('')
  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
  const [panel,setPanel]=useState(null)
+ const [npc,setNpc]=useState(null)
  const [world,setWorld]=useState(-1),[transfer,setTransfer]=useState(null)
  const transferTimer=useRef(null)
  useEffect(()=>()=>clearTimeout(transferTimer.current),[])
@@ -133,7 +137,7 @@ export default function App() {
  const nearby = rooms[zone.gallery]
 
  return <main className={`museum fps-museum${flat ? ' catalog-view' : ''}`}>
-   {!flat && <div className="scene"><FPSMuseum key={world} world={world} spawn={world<0?entrance:galleryStops[world]} enter={enterWorld} destination={destination} inspect={inspect} paused={Boolean(item||panel||transfer!==null)} quality={quality} onPosition={setPosition} fragments={progress.fragments} collect={collect} unlocked={unlock(progress)} openSecret={openSecret}
+   {!flat && <div className="scene"><FPSMuseum key={world} world={world} spawn={world<0?entrance:galleryStops[world]} enter={enterWorld} talk={setNpc} destination={destination} inspect={inspect} paused={Boolean(item||panel||npc!==null||transfer!==null)} quality={quality} onPosition={setPosition} fragments={progress.fragments} collect={collect} unlocked={unlock(progress)} openSecret={openSecret}
      reducedMotion={reduceMotion} onLocation={onLocation} onWalkStatus={setWalkStatus}/></div>}
    <header>
      <div className="wordmark"><span className="mark" aria-hidden="true">◈</span><div>HORIZON <b>2046</b><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div></div>
@@ -154,7 +158,7 @@ export default function App() {
        <span>Click or tap the floor to walk · Drag to look · WASD / ZQSD / arrows / Shift to run</span>
        <div className="fps-walk-status" role="status">{walkStatus}</div>
      </aside>
-     {nearby && <section className="nearby-exhibits" aria-label={`${nearby.name} exhibits`}>
+     {world===0&&<aside className="lab-directory"><details><summary>Intelligence Lab / 10 stations</summary>{labZones.map((z,i)=><button key={z.name} onClick={()=>go(localPoint(0,0,i===9?44:z.r))}>{String(i+1).padStart(2,"0")} {z.name}</button>)}{labNPCs.map((n,i)=><button key={n.name} onClick={()=>setNpc(i)}>Talk to {n.name}</button>)}</details></aside>}{nearby && <section className="nearby-exhibits" aria-label={`${nearby.name} exhibits`}>
        <button onClick={()=>setPanel("Quiz")}>Gallery quiz</button>{nearby.items.map(([, title, category], j) =>
          <button key={title} onClick={() => inspect(zone.gallery, j)}>{title}<small>{category}</small></button>)}
      </section>}
@@ -164,7 +168,7 @@ export default function App() {
          style={{ '--accent': room.color }} onClick={() => go(galleryStops[i])}>{room.tag}</button>)}</nav>
      </footer>
    </>}
-   <TemporalTransition target={transfer} reduced={reduceMotion}/>{item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
+   {npc!==null&&<LabNPCDialog key={npc} id={npc} close={()=>setNpc(null)} travel={z=>go(localPoint(0,0,Math.min(z.r,44)))}/>}<TemporalTransition target={transfer} reduced={reduceMotion}/>{item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
    <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} zone={zone.gallery} reduceMotion={reduceMotion} toggleMotion={()=>{motionOverride.current=true;setReduceMotion(v=>!v)}} toggleCatalog={()=>{setPanel(null);toggleCatalog()}} legacyAction={()=>{setPanel(null);resetVisit();setLegacy(true)}}/>
  </main>
 }

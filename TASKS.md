@@ -70,3 +70,6 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 
 ## Living Worlds V1.6
 - Expanded each department from 12x14 to 18x30 scene units, ceiling 5 to 8. Added eight large animated installations and overhead moving display models. Transport includes moving vehicles on an elliptical demonstration track. Added world-aware collision routing and installation obstacles; 9/9 tests pass. No external assets or browser/GPU visual validation; stylized geometry remains.
+
+## Intelligence Lab iteration
+- Technology only: ten named stations, eight equipment platforms, four interactive robot NPCs with scripted dialogues, local CC0 RobotExpressive animated GLB, directory and collision fixtures. Other departments retain previous layout. NPCs reuse one robot model; no realistic human models or walking behaviors integrated. Zone directory and visual interactions still require browser testing. Ten automated tests pass, lint and build verified.

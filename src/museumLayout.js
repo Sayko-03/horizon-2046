@@ -1,3 +1,4 @@
+import {labFixtures,labNPCs} from './intelligenceLayout.js'
 import {rooms} from './exhibits.js'
 export const eyeHeight=1.72
 export const innerRadius=7
@@ -22,7 +23,8 @@ export const roomWalls=angles.flatMap((a,i)=>[
 export const galleryWalls=roomWalls
 export const installationPosition=i=>localPoint(i,0,39)
 export const installationSolids=angles.map((a,i)=>({i,x:0,r:39,lx:0,w:i===6?9:7,d:7,a,...localPoint(i,0,39)}))
-export const displayBases=galleryStops.flatMap((_,i)=>rooms[i].items.map((_,j)=>{const p=displayPosition(i,j);return solid(p.x,p.z,1.85,1.85,1,'#e5e4df')}))
+export const labSolids=[...labFixtures,...labNPCs.map(n=>({x:n.x,r:n.r-1.65,w:.8,d:.8}))].map(o=>({...o,i:0,a:angles[0],lx:o.x,...localPoint(0,o.x,o.r)}))
+export const displayBases=galleryStops.flatMap((_,i)=>i===0?[]:rooms[i].items.map((_,j)=>{const p=displayPosition(i,j);return solid(p.x,p.z,1.85,1.85,1,'#e5e4df')}))
 export const solids=[reception,...displayBases,...angles.flatMap((_,i)=>[staffPosition(i),memoryPosition(i)].map(p=>solid(p.x,p.z,.85,.85,1.8,'#fff')))]
 export function galleryAt(p){return angles.findIndex(a=>{const x=p.x*Math.cos(a)+p.z*Math.sin(a),r=p.x*Math.sin(a)-p.z*Math.cos(a);return Math.abs(x)<8.8&&r>16&&r<46})}
 export function locationName(p){const i=galleryAt(p);return i>=0?rooms[i].name:p.z>12&&Math.abs(p.x)<5?'Entrance':'Central atrium'}
