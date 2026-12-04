@@ -4,6 +4,7 @@ import { Float, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import './App.css'
 import FPSMuseum from './FPSMuseum'
+import TemporalTransition from './TemporalTransition'
 import VisitorTools, {Minimap, ArtifactViewer, Ambient} from './VisitorTools'
 import {loadProgress, addUnique, unlock} from './visitorProgress'
 import { rooms } from './exhibits'
@@ -83,10 +84,14 @@ export default function App() {
  const [destination, setDestination] = useState(null)
  const [exhibit, setExhibit] = useState(null)
  const [flat, setFlat] = useState(false)
- const [zone, setZone] = useState({ name: 'Entrance', gallery: -1 })
+ const [zone, setZone] = useState({ name: 'Temporal Nexus', gallery: -1 })
  const [walkStatus, setWalkStatus] = useState('')
  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
  const [panel,setPanel]=useState(null)
+ const [world,setWorld]=useState(-1),[transfer,setTransfer]=useState(null)
+ const transferTimer=useRef(null)
+ useEffect(()=>()=>clearTimeout(transferTimer.current),[])
+ function enterWorld(i){if(transfer!==null||i===world)return;setPanel(null);setDestination(null);setWalkStatus('');setTransfer(i);transferTimer.current=setTimeout(()=>{setWorld(i);setPosition(i<0?entrance:galleryStops[i]);setZone({name:i<0?'Temporal Nexus':rooms[i].name,gallery:i});if(i>=0)setProgress(p=>({...p,visited:addUnique(p.visited,i)}));setTransfer(null)},reduceMotion?180:1450)}
  const [progress,setProgress]=useState(loadProgress)
  const [position,setPosition]=useState(entrance)
  const [quality,setQuality]=useState(()=>{try{return localStorage.getItem('horizon-quality')||'Medium'}catch{return 'Medium'}})
@@ -108,13 +113,14 @@ export default function App() {
  }, [])
 
  function resetVisit() {
+   setWorld(-1);setPosition(entrance);setTransfer(null);clearTimeout(transferTimer.current)
    close()
    setDestination(null)
    setWalkStatus('')
    setZone({ name: 'Entrance', gallery: -1 })
  }
  function go(target) {
-   setDestination({ ...target })
+   const i=galleryStops.findIndex(p=>p.x===target.x&&p.z===target.z);if(i>=0&&i!==world){enterWorld(i);return}if(world>=0&&((target.x===entrance.x&&target.z===entrance.z)||(target.x===0&&target.z===10))){enterWorld(-1);return}setDestination({ ...target })
  }
  function toggleCatalog() {
    resetVisit()
@@ -127,7 +133,7 @@ export default function App() {
  const nearby = rooms[zone.gallery]
 
  return <main className={`museum fps-museum${flat ? ' catalog-view' : ''}`}>
-   {!flat && <div className="scene"><FPSMuseum destination={destination} inspect={inspect} paused={Boolean(item||panel)} quality={quality} onPosition={setPosition} fragments={progress.fragments} collect={collect} unlocked={unlock(progress)} openSecret={openSecret}
+   {!flat && <div className="scene"><FPSMuseum key={world} world={world} spawn={world<0?entrance:galleryStops[world]} enter={enterWorld} destination={destination} inspect={inspect} paused={Boolean(item||panel||transfer!==null)} quality={quality} onPosition={setPosition} fragments={progress.fragments} collect={collect} unlocked={unlock(progress)} openSecret={openSecret}
      reducedMotion={reduceMotion} onLocation={onLocation} onWalkStatus={setWalkStatus}/></div>}
    <header>
      <div className="wordmark"><span className="mark" aria-hidden="true">◈</span><div>HORIZON <b>2046</b><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div></div>
@@ -153,12 +159,12 @@ export default function App() {
          <button key={title} onClick={() => inspect(zone.gallery, j)}>{title}<small>{category}</small></button>)}
      </section>}
      <footer>
-       <div className="fps-footer-tools"><button onClick={()=>setPanel("Guide")}>Guided tour</button>{unlock(progress)&&<button onClick={()=>setPanel("Secret archive")}>Memory vault</button>}</div><nav aria-label="Exhibitions">{rooms.map((room, i) => <button key={room.tag}
+       <div className="fps-footer-tools">{world>=0&&<button onClick={()=>enterWorld(-1)}>Return to Nexus</button>}<button onClick={()=>setPanel("Guide")}>Guided tour</button>{unlock(progress)&&<button onClick={()=>setPanel("Secret archive")}>Memory vault</button>}</div><nav aria-label="Exhibitions">{rooms.map((room, i) => <button key={room.tag}
          className={zone.gallery === i ? 'chosen' : ''}
          style={{ '--accent': room.color }} onClick={() => go(galleryStops[i])}>{room.tag}</button>)}</nav>
      </footer>
    </>}
-   {item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
+   <TemporalTransition target={transfer} reduced={reduceMotion}/>{item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
    <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} zone={zone.gallery} reduceMotion={reduceMotion} toggleMotion={()=>{motionOverride.current=true;setReduceMotion(v=>!v)}} toggleCatalog={()=>{setPanel(null);toggleCatalog()}} legacyAction={()=>{setPanel(null);resetVisit();setLegacy(true)}}/>
  </main>
 }

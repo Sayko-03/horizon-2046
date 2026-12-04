@@ -63,3 +63,7 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 ## Immersive departments V1.4
 - Eight enclosed themed rooms with entrance openings, shared circular atrium, room-specific finishes, lighting and decorative elements, 32 exhibit entries with original procedural model variants, eight static stylized staff figures, memory capsules. Simplified header to Passport, Timeline, Settings; quiz contextual, guide in navigation, vault hidden until unlocked.
 - Added oriented wall collisions and tests for doors/walls. Models and people are procedural illustrations, not imported photorealistic GLBs. All rooms currently render together; browser visual and GPU performance checks and further optimization remain pending.
+
+## Temporal Worlds V1.5
+- Added animated Temporal Nexus and eight selectable gates, unique CSS transfer animations, return gates, per-world movement restrictions and conditional mounting of the selected department only. Added lightweight themed animated displays. Reduced-motion fallback retained.
+- Existing navigation tests pass (9/9), lint/build checked; actual portal transitions and GPU performance not yet browser-tested. Shared architectural shell and JS bundle remain; departments are conditionally rendered rather than separately downloaded.

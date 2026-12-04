@@ -13,18 +13,19 @@ const reaches = (position, target) => Math.hypot(position.x - target.x, position
 const angleDifference = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 const initialCamera = { position: [entrance.x, eyeHeight, entrance.z], fov: 66, near: .07, far: 85 }
 
-function World({ destination, inspect, paused, reducedMotion, onLocation, onWalkStatus, onPosition, fragments, collect, unlocked, openSecret }) {
+function World({ destination, inspect, paused, reducedMotion, onLocation, onWalkStatus, onPosition, fragments, collect, unlocked, openSecret, world, enter }) {
   const get = useThree(state => state.get)
   const canvas = useThree(state => state.gl.domElement)
   const route = useRef([])
   const marker = useRef()
-  const heading = useRef({ yaw: 0, pitch: 0, facing: null })
+  const heading = useRef({ yaw: world<0?0:-Math.atan2(get().camera.position.x,-get().camera.position.z), pitch: 0, facing: null })
   const gesture = useRef(null)
   const suppressClick = useRef(false)
   const keys = useRef(new Set())
   const travelSpeed = useRef(0)
   const mapTime=useRef(0)
-  const lastLocation = useRef('Entrance')
+  const lastLocation = useRef(world<0?"Temporal Nexus":locationName(get().camera.position))
+  const allowed=useCallback(p=>world<0?Math.hypot(p.x,p.z)<15.7:galleryAt(p)===world,[world])
 
   const cancel = useCallback(() => {
     if (route.current.length) onWalkStatus('')
@@ -35,8 +36,8 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
   }, [onWalkStatus])
 
   const go = useCallback(target => {
-    const path = findRoute(get().camera.position, target)
-    if (!path) {
+    const path = allowed(target)?findRoute(get().camera.position, target):null
+    if (!path || path.some(p=>!allowed(p))) {
       if (!route.current.length) onWalkStatus('Choose an open floor position')
       return
     }
@@ -45,7 +46,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
     marker.current.position.set(target.x, .036, target.z)
     marker.current.visible = true
     onWalkStatus(`Walking to ${locationName(target)}`)
-  }, [get, onWalkStatus])
+  }, [get, onWalkStatus, allowed])
 
   useEffect(() => {
     if (destination) go(destination)
@@ -126,7 +127,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
       const step = dt * (pressed.has("shift") ? speed*1.65 : speed) / Math.hypot(forward, sideways)
       const sin = Math.sin(view.yaw)
       const cos = Math.cos(view.yaw)
-      slide(position, (sideways * cos - forward * sin) * step, (-sideways * sin - forward * cos) * step)
+      const next={x:position.x,z:position.z};slide(next, (sideways * cos - forward * sin) * step, (-sideways * sin - forward * cos) * step);if(allowed(next)){position.x=next.x;position.z=next.z}
     } else if (route.current.length) {
       const target = route.current[0]
       const distance = reaches(position, target)
@@ -136,7 +137,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
       const step = Math.min(distance, travelSpeed.current * dt)
       const ratio = distance ? step / distance : 1
       const next = { x: MathUtils.lerp(position.x, target.x, ratio), z: MathUtils.lerp(position.z, target.z, ratio) }
-      if (!canWalk(position, next)) {
+      if (!allowed(next)||!canWalk(position, next)) {
         cancel()
         onWalkStatus('Choose an open floor position')
       } else {
@@ -165,10 +166,10 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
     }
     camera.rotation.set(view.pitch, view.yaw, 0, 'YXZ')
     mapTime.current+=dt;if(mapTime.current>.15){mapTime.current=0;onPosition({x:position.x,z:position.z})}
-    const location = locationName(position)
+    const location = world<0?"Temporal Nexus":locationName(position)
     if (location !== lastLocation.current) {
       lastLocation.current = location
-      onLocation(location, galleryAt(position))
+      onLocation(location, world)
     }
   })
 
@@ -184,7 +185,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
   }
 
   return <>
-    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion}/><MemoryMarkers fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,memoryPosition(i))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
+    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion} world={world} enter={i=>{if(!paused&&!suppressClick.current)enter(i)}}/><MemoryMarkers world={world} fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,memoryPosition(i))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
     <mesh ref={marker} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[.2, .28, 32]}/>
       <meshBasicMaterial color="#9eedff" toneMapped={false}/>
@@ -193,7 +194,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
 }
 
 export default function FPSMuseum(props) {
-  return <Canvas dpr={props.quality==="Low"? .75 :props.quality==="High"?[1,2]:[1,1.4]} camera={initialCamera} gl={{ powerPreference: 'high-performance' }}>
+  return <Canvas dpr={props.quality==="Low"? .75 :props.quality==="High"?[1,2]:[1,1.4]} camera={props.world<0?initialCamera:{...initialCamera,position:[props.spawn.x,eyeHeight,props.spawn.z],rotation:[0,props.spawn.facing,0]}} gl={{ powerPreference: 'high-performance' }}>
     <World {...props}/>
   </Canvas>
 }
