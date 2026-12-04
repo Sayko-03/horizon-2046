@@ -45,7 +45,7 @@ function Avatar({ human, accent, id, world, reduced, talking }) {
   }, [scene, human, id, accent])
   const body = useRef()
   const clock = useRef(0)
-  const mode = useRef('')
+  const mode = useRef(null)
   const current = useRef(null)
   useEffect(() => () => {
     mixer.stopAllAction()
@@ -66,16 +66,19 @@ function Avatar({ human, accent, id, world, reduced, talking }) {
     body.current.position.y = !reduced && human && !moving ? .009 * Math.sin(performance.now() * .0025) : 0
     const next = reduced ? '' : talking ? 'Wave' : moving ? 'Walking' : 'Idle'
     if (next !== mode.current) {
-      current.current?.fadeOut(.18)
-      const clip = human ? !reduced && animations[0] : animations.find(clip => clip.name === next)
-      current.current = clip ? mixer.clipAction(clip).reset().fadeIn(.18).play() : null
+      if (reduced) mixer.stopAllAction()
+      else current.current?.fadeOut(.18)
+      const clip = human ? animations[0] : animations.find(clip => clip.name === next)
+      current.current = clip ? mixer.clipAction(clip).reset().play() : null
       if (human && current.current && !moving) {
         current.current.time = .18
         current.current.paused = true
-        current.current.setEffectiveWeight(1)
+        // Bake a neutral walking-cycle pose even when reduced motion stops frame updates.
+        mixer.update(0)
+      } else {
+        current.current?.fadeIn(.18)
       }
       if (!human && next === 'Wave' && current.current) current.current.setLoop(LoopOnce, 1)
-      if (reduced) mixer.stopAllAction()
       mode.current = next
     }
     if (!reduced) mixer.update(dt)
