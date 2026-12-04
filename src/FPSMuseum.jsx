@@ -4,7 +4,7 @@ import { MathUtils } from 'three'
 import MuseumInterior from './MuseumInterior'
 import {MemoryMarkers} from './VisitorTools'
 import {memoryPosition} from './museumLayout'
-import { displayPosition, entrance, eyeHeight, galleryAt, locationName } from './museumLayout'
+import { displayPosition, localPoint, entrance, eyeHeight, galleryAt, locationName } from './museumLayout'
 import { canWalk, findRoute, slide } from './museumNavigation'
 
 const speed = 4.6
@@ -177,11 +177,11 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
     event.stopPropagation()
     if (!paused && !suppressClick.current) go({ x: event.point.x, z: event.point.z })
   }
-  const onInspect = (event, i, j) => {
+  const onInspect = (event, i, j, station) => {
     event.stopPropagation()
     if (paused || suppressClick.current) return
     const position = get().camera.position
-    if (galleryAt(position) === i && reaches(position, displayPosition(i, j)) < 6) inspect(i, j)
+    if (galleryAt(position) === i && reaches(position, station?localPoint(i,station.x,station.r):displayPosition(i, j)) < 6) inspect(i, j)
   }
 
   return <>
