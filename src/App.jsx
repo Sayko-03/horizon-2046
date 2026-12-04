@@ -1,9 +1,14 @@
+import StationDialog from './StationDialog'
+import LabNPCDialog from './LabNPCDialog'
+import {stationSets,npcSets,departmentNames,stationTarget} from './stationData'
+import {localPoint} from './museumLayout'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Float, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import './App.css'
 import FPSMuseum from './FPSMuseum'
+import TemporalTransition from './TemporalTransition'
 import VisitorTools, {Minimap, ArtifactViewer, Ambient} from './VisitorTools'
 import {loadProgress, addUnique, unlock} from './visitorProgress'
 import { rooms } from './exhibits'
@@ -83,10 +88,16 @@ export default function App() {
  const [destination, setDestination] = useState(null)
  const [exhibit, setExhibit] = useState(null)
  const [flat, setFlat] = useState(false)
- const [zone, setZone] = useState({ name: 'Entrance', gallery: -1 })
+ const [zone, setZone] = useState({ name: 'Temporal Nexus', gallery: -1 })
  const [walkStatus, setWalkStatus] = useState('')
  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
  const [panel,setPanel]=useState(null)
+ const [npc,setNpc]=useState(null)
+ const [station,setStation]=useState(null)
+ const [world,setWorld]=useState(-1),[transfer,setTransfer]=useState(null)
+ const transferTimer=useRef(null)
+ useEffect(()=>()=>clearTimeout(transferTimer.current),[])
+ function enterWorld(i){if(transfer!==null||i===world)return;setNpc(null);setStation(null);setPanel(null);setDestination(null);setWalkStatus('');setTransfer(i);transferTimer.current=setTimeout(()=>{setWorld(i);setPosition(i<0?entrance:galleryStops[i]);setZone({name:i<0?'Temporal Nexus':rooms[i].name,gallery:i});if(i>=0)setProgress(p=>({...p,visited:addUnique(p.visited,i)}));setTransfer(null)},reduceMotion?180:1450)}
  const [progress,setProgress]=useState(loadProgress)
  const [position,setPosition]=useState(entrance)
  const [quality,setQuality]=useState(()=>{try{return localStorage.getItem('horizon-quality')||'Medium'}catch{return 'Medium'}})
@@ -108,13 +119,24 @@ export default function App() {
  }, [])
 
  function resetVisit() {
+   setNpc(null)
+   setStation(null)
+   setWorld(-1);setPosition(entrance);setTransfer(null);clearTimeout(transferTimer.current)
    close()
    setDestination(null)
    setWalkStatus('')
    setZone({ name: 'Entrance', gallery: -1 })
  }
  function go(target) {
-   setDestination({ ...target })
+   const i=galleryStops.findIndex(p=>p.x===target.x&&p.z===target.z);if(i>=0&&i!==world){enterWorld(i);return}if(world>=0&&((target.x===entrance.x&&target.z===entrance.z)||(target.x===0&&target.z===10))){enterWorld(-1);return}setDestination({ ...target })
+ }
+ function visitStation(number) {
+   const target = stationTarget(world, number)
+   const position = localPoint(world, target.x, target.r)
+   const station = stationSets[world][number]
+   const exhibit = localPoint(world, station.x, station.r)
+   const facing = Math.atan2(position.x - exhibit.x, position.z - exhibit.z)
+   go({ ...position, facing })
  }
  function toggleCatalog() {
    resetVisit()
@@ -127,18 +149,13 @@ export default function App() {
  const nearby = rooms[zone.gallery]
 
  return <main className={`museum fps-museum${flat ? ' catalog-view' : ''}`}>
-   {!flat && <div className="scene"><FPSMuseum destination={destination} inspect={inspect} paused={Boolean(item||panel)} quality={quality} onPosition={setPosition} fragments={progress.fragments} collect={collect} unlocked={unlock(progress)} openSecret={openSecret}
+   {!flat && <div className="scene"><FPSMuseum world={world} active={npc} inspectStation={setStation} spawn={world<0?entrance:galleryStops[world]} enter={enterWorld} talk={setNpc} destination={destination} paused={Boolean(item||panel||station!==null||npc!==null||transfer!==null)} quality={quality} onPosition={setPosition} fragments={progress.fragments} collect={collect} unlocked={unlock(progress)} openSecret={openSecret}
      reducedMotion={reduceMotion} onLocation={onLocation} onWalkStatus={setWalkStatus}/></div>}
    <header>
      <div className="wordmark"><span className="mark" aria-hidden="true">◈</span><div>HORIZON <b>2046</b><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div></div>
-     <div className="header-actions">
-       {!flat && <button onClick={() => go(entrance)}>Entrance</button>}
-       <button onClick={()=>setPanel("Settings")}>Settings</button><button onClick={toggleCatalog}>{flat ? '3D view' : 'Accessible view'}</button>
-       <button onClick={() => { resetVisit(); setFlat(false); setLegacy(true) }}>Previous experience</button>
-     </div>
-   </header>
+     <div className="header-actions">{["Passport","Timeline","Settings"].map(p=><button key={p} onClick={()=>setPanel(p)}>{p}</button>)}</div></header>
 
-   <Ambient enabled={sound&&!legacy} zone={zone.gallery}/><div className="visitor-toolbar">{["Passport","Timeline","Memories","Guide","Quiz","Secret archive"].map(p=><button key={p} onClick={()=>setPanel(p)}>{p==="Secret archive"&&!unlock(progress)?"Locked vault":p}</button>)}</div>{!flat&&<Minimap position={position} go={go} visited={progress.visited} unlocked={unlock(progress)}/>}
+   <Ambient enabled={sound&&!legacy} zone={zone.gallery}/>{!flat&&<Minimap position={position} go={go} visited={progress.visited} unlocked={unlock(progress)} world={world} visitStation={visitStation}/>}
    {flat ? <section className="flat-catalog" aria-label="Exhibit catalog" tabIndex={0}>
      <h1>Exhibit catalog</h1>
      {rooms.map((room, i) => <article key={room.tag}>
@@ -153,24 +170,18 @@ export default function App() {
        <span>Click or tap the floor to walk · Drag to look · WASD / ZQSD / arrows / Shift to run</span>
        <div className="fps-walk-status" role="status">{walkStatus}</div>
      </aside>
-     {nearby && <section className="nearby-exhibits" aria-label={`${nearby.name} exhibits`}>
-       {nearby.items.map(([, title, category], j) =>
+     {world>=0&&<aside className="lab-directory"><details><summary>{departmentNames[world]} / 10 stations</summary>{stationSets[world].map((z,i)=><button key={z.name} onClick={()=>visitStation(i)}>{String(i+1).padStart(2,"0")} {z.name}</button>)}{npcSets[world].map((n,i)=><button key={n.name} onClick={()=>setNpc(i)}>Talk to {n.name}</button>)}</details></aside>}{nearby && <section className="nearby-exhibits" aria-label={`${nearby.name} exhibits`}>
+       <button onClick={()=>setPanel("Quiz")}>Gallery quiz</button>{nearby.items.map(([, title, category], j) =>
          <button key={title} onClick={() => inspect(zone.gallery, j)}>{title}<small>{category}</small></button>)}
      </section>}
      <footer>
-       <div className="fps-footer-tools">
-         <span>2006–2046</span>
-         <button aria-pressed={reduceMotion} onClick={() => {
-           motionOverride.current = true
-           setReduceMotion(value => !value)
-         }}>Reduced motion</button>
-       </div>
-       <nav aria-label="Exhibitions">{rooms.map((room, i) => <button key={room.tag}
+       <div className="fps-footer-tools">{world>=0&&<button onClick={()=>enterWorld(-1)}>Return to Nexus</button>}<button onClick={()=>setPanel("Guide")}>Guided tour</button>{unlock(progress)&&<button onClick={()=>setPanel("Secret archive")}>Memory vault</button>}</div><nav aria-label="Exhibitions">{rooms.map((room, i) => <button key={room.tag}
          className={zone.gallery === i ? 'chosen' : ''}
          style={{ '--accent': room.color }} onClick={() => go(galleryStops[i])}>{room.tag}</button>)}</nav>
      </footer>
    </>}
-   {item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
-   <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat}/>
+   {station!==null&&<StationDialog world={world} number={station} close={()=>setStation(null)}/>}
+   {npc!==null&&<LabNPCDialog key={world+":"+npc} world={world} id={npc} close={()=>setNpc(null)} travel={visitStation}/>}<TemporalTransition target={transfer} reduced={reduceMotion}/>{item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
+   <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} zone={zone.gallery} reduceMotion={reduceMotion} toggleMotion={()=>{motionOverride.current=true;setReduceMotion(v=>!v)}} toggleCatalog={()=>{setPanel(null);toggleCatalog()}} legacyAction={()=>{setPanel(null);resetVisit();setLegacy(true)}}/>
  </main>
 }
