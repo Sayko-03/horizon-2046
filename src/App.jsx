@@ -150,7 +150,7 @@ export default function App() {
    </section> : <>
      <aside className="fps-help">
        <strong>{zone.name}</strong>
-       <span>Click or tap the floor to walk · Drag to look · WASD / ZQSD / arrows</span>
+       <span>Click or tap the floor to walk · Drag to look · WASD / ZQSD / arrows / Shift to run</span>
        <div className="fps-walk-status" role="status">{walkStatus}</div>
      </aside>
      {nearby && <section className="nearby-exhibits" aria-label={`${nearby.name} exhibits`}>

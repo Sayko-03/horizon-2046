@@ -8,7 +8,7 @@ import { displayPosition, entrance, eyeHeight, galleryAt, locationName } from '.
 import { canWalk, findRoute, slide } from './museumNavigation'
 
 const speed = 4.6
-const moveKeys = ['w', 'a', 's', 'd', 'z', 'q', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']
+const moveKeys = ['w', 'a', 's', 'd', 'z', 'q', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift']
 const reaches = (position, target) => Math.hypot(position.x - target.x, position.z - target.z)
 const angleDifference = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 const initialCamera = { position: [entrance.x, eyeHeight, entrance.z], fov: 66, near: .07, far: 85 }
@@ -123,7 +123,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
 
     if (forward || sideways) {
       if (route.current.length || view.facing !== null) cancel()
-      const step = dt * speed / Math.hypot(forward, sideways)
+      const step = dt * (pressed.has("shift") ? speed*1.65 : speed) / Math.hypot(forward, sideways)
       const sin = Math.sin(view.yaw)
       const cos = Math.cos(view.yaw)
       slide(position, (sideways * cos - forward * sin) * step, (-sideways * sin - forward * cos) * step)
@@ -131,8 +131,8 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
       const target = route.current[0]
       const distance = reaches(position, target)
       const last = route.current.length === 1
-      const goalSpeed = last ? Math.min(speed, Math.sqrt(18 * distance)) : speed
-      travelSpeed.current = MathUtils.damp(travelSpeed.current, goalSpeed, 8, dt)
+      const goalSpeed = last ? Math.min(speed, Math.sqrt(12 * distance)) : speed
+      travelSpeed.current = MathUtils.damp(travelSpeed.current, goalSpeed, 4.8, dt)
       const step = Math.min(distance, travelSpeed.current * dt)
       const ratio = distance ? step / distance : 1
       const next = { x: MathUtils.lerp(position.x, target.x, ratio), z: MathUtils.lerp(position.z, target.z, ratio) }
@@ -159,7 +159,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
     if (reducedMotion) view.facing = null
     if (view.facing !== null) {
       const change = angleDifference(view.yaw, view.facing)
-      view.yaw += change * (1 - Math.exp(-dt * 4.5))
+      view.yaw += change * (1 - Math.exp(-dt * 3.8))
       view.pitch = MathUtils.damp(view.pitch, 0, 4, dt)
       if (!route.current.length && Math.abs(change) < .005 && Math.abs(view.pitch) < .005) view.facing = null
     }

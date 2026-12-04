@@ -55,3 +55,7 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 - Added live interactive map, local-storage passport/stamps, timeline with year/category filters, symbolic 3D artifact viewer, five memory crystals, scripted narrated guide, five-question quiz, unlockable memory vault interaction, optional synthesized ambient audio, and three render-resolution settings.
 - Brandak genuine pack not integrated: pack link inaccessible during implementation. Passport uses original provisional art; challenge remains open.
 - Secret vault is an unlocked 3D installation and dialog, not a separate enclosed room. Browser interaction, speech/audio support, visual and real-device GPU checks remain pending. Local unit tests 8/8, lint clean, production build passes with existing chunk warning.
+
+## Expanded museum iteration
+- Based on V1.1 visitor-experience, excluding the partner challenge showcase. Added Energy, Transport and Smart Cities; eight departments and sixteen exhibit models authored procedurally, shared by scene and inspector. These are recognizable illustrative models, not photorealistic external assets.
+- Updated circular layout, minimap, passport, memory vault, guide, timeline and quiz for eight departments. Shift-to-run and eased automatic walk/turn speeds. All 81 ordered stop pairs checked for collision-safe routes by tests. 8/8 tests pass, lint clean, build succeeds with chunk-size warning. Browser/GPU validation remains pending.

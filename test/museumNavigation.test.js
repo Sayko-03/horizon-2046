@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { displayBases, entrance, galleryStops, reception, innerRadius, outerRadius } from '../src/museumLayout.js'
 import { canWalk, findRoute, slide } from '../src/museumNavigation.js'
-test('all six stops connect with collision-safe paths',()=>{for(const from of [entrance,...galleryStops])for(const to of [entrance,...galleryStops]){const route=findRoute(from,to);assert.ok(route);assert.deepEqual(route.at(-1),to);route.forEach((p,i)=>assert.ok(canWalk(route[i-1]??from,p)))}})
+test('all nine stops connect with collision-safe paths',()=>{for(const from of [entrance,...galleryStops])for(const to of [entrance,...galleryStops]){const route=findRoute(from,to);assert.ok(route);assert.deepEqual(route.at(-1),to);route.forEach((p,i)=>assert.ok(canWalk(route[i-1]??from,p)))}})
 test('off-grid destination retained',()=>{const dest={x:12.17,z:8.19};assert.deepEqual(findRoute(entrance,dest)?.at(-1),dest)})
 test('furniture blocked',()=>{for(const p of [reception,...displayBases])assert.equal(findRoute(entrance,p),null)})
 test('central void cannot be crossed',()=>{assert.equal(canWalk({x:0,z:15},{x:0,z:-15}),false);assert.equal(findRoute(entrance,{x:0,z:0}),null)})
