@@ -16,6 +16,7 @@ const initialCamera = { position: [entrance.x, eyeHeight, entrance.z], fov: 66, 
 function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, onPosition, fragments, collect, unlocked, openSecret, world, enter, talk, active, spawn, inspectStation }) {
   const get = useThree(state => state.get)
   const canvas = useThree(state => state.gl.domElement)
+  const invalidate = useThree(state => state.invalidate)
   const route = useRef([])
   const marker = useRef()
   const heading = useRef({ yaw: spawn.facing, pitch: 0, facing: null })
@@ -47,7 +48,8 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
     marker.current.position.set(target.x, .036, target.z)
     marker.current.visible = true
     onWalkStatus(`Walking to ${locationName(target)}`)
-  }, [get, onWalkStatus, allowed,world])
+    invalidate()
+  }, [get, onWalkStatus, allowed, world, invalidate])
 
   useLayoutEffect(() => {
     const { camera } = get()
@@ -85,6 +87,7 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
       heading.current.pitch = MathUtils.clamp(heading.current.pitch - dy * .004, -.95, .85)
       drag.x = event.clientX
       drag.y = event.clientY
+      invalidate()
     }
     const end = event => {
       if (gesture.current?.id === event.pointerId) gesture.current = null
@@ -94,6 +97,7 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
       if (paused || event.altKey || event.ctrlKey || event.metaKey || !moveKeys.includes(key)) return
       if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], dialog')) return
       keys.current.add(key)
+      invalidate()
       event.preventDefault()
     }
     const keyup = event => keys.current.delete(event.key.toLowerCase())
@@ -117,7 +121,7 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
       window.removeEventListener('keyup', keyup)
       window.removeEventListener('blur', blur)
     }
-  }, [canvas, cancel, paused])
+  }, [canvas, cancel, paused, invalidate])
 
   useFrame(({ camera }, delta) => {
     if (paused) return
@@ -129,6 +133,8 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
       Number(pressed.has('s') || pressed.has('arrowdown'))
     const sideways = Number(pressed.has('d') || pressed.has('arrowright')) -
       Number(pressed.has('a') || pressed.has('q') || pressed.has('arrowleft'))
+
+    if (forward || sideways || route.current.length || view.facing !== null) invalidate()
 
     if (forward || sideways) {
       if (route.current.length || view.facing !== null) cancel()
@@ -207,7 +213,7 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
 }
 
 export default function FPSMuseum(props) {
-  return <Canvas dpr={props.quality==="Low"? .75 :props.quality==="High"?[1,2]:[1,1.4]} camera={initialCamera} gl={{ powerPreference: 'high-performance' }}>
+  return <Canvas frameloop={props.reducedMotion ? 'demand' : 'always'} dpr={props.quality==="Low"? .75 :props.quality==="High"?[1,2]:[1,1.4]} camera={initialCamera} gl={{ powerPreference: 'high-performance' }}>
     <World key={props.world} {...props}/>
   </Canvas>
 }

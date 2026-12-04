@@ -10,7 +10,7 @@ export const localPoint=(i,x,r)=>({x:x*Math.cos(angles[i])+r*Math.sin(angles[i])
 export const galleryStops=angles.map(a=>({...polar(25,a),facing:-a}))
 export const displayPosition=(i,j)=>localPoint(i,j%2===0?-6:6,j<2?32:22)
 export const staffPosition=i=>localPoint(i,6.7,27)
-export const memoryPosition=i=>localPoint(i,-6.7,27)
+export const memoryPosition=i=>localPoint(i,-7.7,30.6)
 const solid=(x,z,w,d,h,color)=>({x,z,w,d,h,color})
 export const reception=solid(4,15,3,1.25,1.04,'#c4cdce')
 export const benches=[],planters=[],envelope=[],vestibuleWalls=[]
