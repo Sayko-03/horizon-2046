@@ -15,3 +15,7 @@ Depuis le lien public, ouvrir Welcome, Guide, puis Memories et Recover memory. I
 ## Vérification sur la branche final-polish
 
 Les trois fichiers sont identiques à ceux du commit `a0c06e8`. Chromium a chargé les trois illustrations et vérifié que Recover memory mène au premier département dont le fragment manque. Captures du build de prévisualisation : [Welcome](final-polish/brandak-welcome.jpg), [Guide](final-polish/brandak-guide.jpg), [Memories](final-polish/brandak-memories.jpg). La publication publique reste à confirmer par l’équipe.
+
+## Introduction cinématique
+
+La fin ou le passage de la vidéo ouvre le même écran Welcome avec l’export Brandak original. Les écrans Guide et Memories conservent leurs exports et le bouton Recover memory conserve le parcours des fragments. La liste des souvenirs du récit ouvre les stations correspondantes, avec un suivi distinct des fragments. [Audit narratif](narrative-audit.md).

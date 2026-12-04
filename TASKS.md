@@ -103,3 +103,8 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 - Verified on local headless Edge (Climate Choices, accessible catalog): drag and wheel changed rendered canvas, Reset view restored identical screenshot, no runtime exceptions. Touch gestures and other station previews not separately browser-tested.
 
 - Simplified model controls to Reset view only, retaining keyboard shortcuts, pointer orbit and wheel zoom. Added educational context for all 64 intermediate exhibits.
+
+## Cinematic introduction and narrative continuity
+- Added the project-provided 60-second film as a local first-visit intro with playback controls, autoplay and manual-play paths, skip, replay and an HTML story alternative. The museum bundle loads after the film or story is dismissed. The linked Brandak Welcome resumes the route into the Temporal Nexus.
+- Connected the eight story memories to existing stations and their supporting exhibits. Adapted the restoration robot, ocean cleanup, microgrid and vertical-farm models. Story tracking is separate from the eight existing department fragments.
+- Preserved the orbit viewer, historical archive, all departments and genuine Brandak exports. [Narrative audit and browser evidence](docs/narrative-audit.md).
