@@ -36,7 +36,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
   }, [onWalkStatus])
 
   const go = useCallback(target => {
-    const path = allowed(target)?findRoute(get().camera.position, target):null
+    const path = allowed(target)?findRoute(get().camera.position, target,world):null
     if (!path || path.some(p=>!allowed(p))) {
       if (!route.current.length) onWalkStatus('Choose an open floor position')
       return
@@ -46,7 +46,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
     marker.current.position.set(target.x, .036, target.z)
     marker.current.visible = true
     onWalkStatus(`Walking to ${locationName(target)}`)
-  }, [get, onWalkStatus, allowed])
+  }, [get, onWalkStatus, allowed,world])
 
   useEffect(() => {
     if (destination) go(destination)
@@ -127,7 +127,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
       const step = dt * (pressed.has("shift") ? speed*1.65 : speed) / Math.hypot(forward, sideways)
       const sin = Math.sin(view.yaw)
       const cos = Math.cos(view.yaw)
-      const next={x:position.x,z:position.z};slide(next, (sideways * cos - forward * sin) * step, (-sideways * sin - forward * cos) * step);if(allowed(next)){position.x=next.x;position.z=next.z}
+      const next={x:position.x,z:position.z};slide(next, (sideways * cos - forward * sin) * step, (-sideways * sin - forward * cos) * step,world);if(allowed(next)){position.x=next.x;position.z=next.z}
     } else if (route.current.length) {
       const target = route.current[0]
       const distance = reaches(position, target)
@@ -137,7 +137,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
       const step = Math.min(distance, travelSpeed.current * dt)
       const ratio = distance ? step / distance : 1
       const next = { x: MathUtils.lerp(position.x, target.x, ratio), z: MathUtils.lerp(position.z, target.z, ratio) }
-      if (!allowed(next)||!canWalk(position, next)) {
+      if (!allowed(next)||!canWalk(position, next,world)) {
         cancel()
         onWalkStatus('Choose an open floor position')
       } else {

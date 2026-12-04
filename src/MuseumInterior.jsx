@@ -6,6 +6,7 @@ import MuseumSign from './MuseumSign'
 import ExhibitModel from './ExhibitModels'
 import DepartmentRoom from './DepartmentRoom'
 import WorldAtmosphere from './WorldAtmosphere'
+import LivingInstallations from './LivingInstallations'
 import TemporalHub,{ReturnGate} from './TemporalHub'
 import { angles, polar, displayPosition, innerRadius, outerRadius, reception } from './museumLayout'
 import { rooms } from './exhibits'
@@ -17,13 +18,13 @@ function Display({i,j,onInspect,reducedMotion}){const p=displayPosition(i,j),roo
 export default function MuseumInterior({onWalk,onInspect,reducedMotion,world,enter}){return <>
 <color attach="background" args={['#d4e5ed']}/><hemisphereLight args={['#f5fcff','#b3b0a4',2.4]}/><directionalLight position={[5,18,7]} intensity={2.2} color="#fff5e3"/>
 <Environment resolution={128}><Lightformer intensity={3} position={[0,12,0]} rotation={[Math.PI/2,0,0]} scale={[30,30,1]}/><Lightformer intensity={2} position={[0,5,-20]} scale={[30,10,1]}/></Environment>
-<mesh rotation={[-Math.PI/2,0,0]} onClick={onWalk}><ringGeometry args={[innerRadius,outerRadius,128]}/><meshStandardMaterial color="#d4d2c8" roughness={.32} metalness={.12}/></mesh>
-<Shell/><Rail/><mesh position={[0,2.5,0]}><cylinderGeometry args={[31,31,5,128,1,true]}/><meshStandardMaterial color="#dfe3df" side={DoubleSide} roughness={.4} metalness={.25}/></mesh>
+<mesh rotation={[-Math.PI/2,0,0]} onClick={onWalk}><ringGeometry args={[innerRadius,world<0?31:outerRadius,128]}/><meshStandardMaterial color="#d4d2c8" roughness={.32} metalness={.12}/></mesh>
+{world<0&&<><Shell/><Rail/></>}<mesh position={[0,2.5,0]} visible={world<0}><cylinderGeometry args={[31,31,5,128,1,true]}/><meshStandardMaterial color="#dfe3df" side={DoubleSide} roughness={.4} metalness={.25}/></mesh>
 {[8,12,16,21.8].map(r=><Ring key={r} r={r} w={.04} y={.012}/>)}
 {[12,16,20].map((r,i)=><mesh key={r} rotation={[Math.PI/2,0,0]} position={[0,8.4-i*.65,0]}><torusGeometry args={[r,.045,8,128]}/><meshBasicMaterial color="#f8fcff" toneMapped={false}/></mesh>)}
 <mesh position={[0,-1.2,0]}><cylinderGeometry args={[6.9,6.9,.3,96]}/><meshStandardMaterial color="#587d67" roughness={.95}/></mesh>
 {Array.from({length:25},(_,i)=>{const p=polar(1.4+(i%4)*1.2,i*2.4);return <mesh key={i} position={[p.x,-.8+(i%3)*.1,p.z]} scale={[.55,.7+(i%3)*.2,.55]}><sphereGeometry args={[1,12,10]}/><meshStandardMaterial color={['#426d55','#73957a','#9bad78'][i%3]} roughness={1}/></mesh>})}
-{world<0?<TemporalHub enter={enter} reduced={reducedMotion}/>:angles.map((a,i)=>i===world&&<group key={a}><ReturnGate i={i} enter={enter} reduced={reducedMotion}/><DepartmentRoom i={i} onWalk={onWalk}/><WorldAtmosphere i={i} reduced={reducedMotion}/>{rooms[i].items.map((_,j)=><Display key={j} i={i} j={j} onInspect={onInspect} reducedMotion={reducedMotion}/>)}</group>)}
+{world<0?<TemporalHub enter={enter} reduced={reducedMotion}/>:angles.map((a,i)=>i===world&&<group key={a}><ReturnGate i={i} enter={enter} reduced={reducedMotion}/><DepartmentRoom i={i} onWalk={onWalk}/><WorldAtmosphere i={i} reduced={reducedMotion}/><LivingInstallations i={i} reduced={reducedMotion}/>{rooms[i].items.map((_,j)=><Display key={j} i={i} j={j} onInspect={onInspect} reducedMotion={reducedMotion}/>)}</group>)}
 <mesh position={[reception.x,.52,reception.z]}><boxGeometry args={[reception.w,1.04,reception.d]}/><meshStandardMaterial color="#e7e5dd" metalness={.3}/></mesh>
 <MuseumSign at={[0,3.5,22]} rotation={Math.PI} width={5} lines={['HORIZON 2046','THE FUTURE IS HUMAN']}/>
 </>}

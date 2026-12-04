@@ -67,3 +67,6 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 ## Temporal Worlds V1.5
 - Added animated Temporal Nexus and eight selectable gates, unique CSS transfer animations, return gates, per-world movement restrictions and conditional mounting of the selected department only. Added lightweight themed animated displays. Reduced-motion fallback retained.
 - Existing navigation tests pass (9/9), lint/build checked; actual portal transitions and GPU performance not yet browser-tested. Shared architectural shell and JS bundle remain; departments are conditionally rendered rather than separately downloaded.
+
+## Living Worlds V1.6
+- Expanded each department from 12x14 to 18x30 scene units, ceiling 5 to 8. Added eight large animated installations and overhead moving display models. Transport includes moving vehicles on an elliptical demonstration track. Added world-aware collision routing and installation obstacles; 9/9 tests pass. No external assets or browser/GPU visual validation; stylized geometry remains.
