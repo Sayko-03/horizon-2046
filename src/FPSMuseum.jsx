@@ -125,7 +125,7 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
 
   useFrame(({ camera }, delta) => {
     if (paused) return
-    const dt = Math.min(delta, .1)
+    const dt = Math.min(delta, .2)
     const position = camera.position
     const view = heading.current
     const pressed = keys.current
