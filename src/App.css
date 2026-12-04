@@ -103,3 +103,7 @@
 .station-context { margin: 10px 0 16px; padding: 10px 14px; border-left: 2px solid #376c83; background: #e6ebea; border-radius: 0 8px 8px 0; }
 .station-context h2 { font-size: 1rem; margin: 0 0 5px; }
 .station-context p { margin: 0; line-height: 1.55; }
+
+.narrative-trail ol { display: grid; gap: 6px; padding-inline-start: 1.6rem; }
+.narrative-trail li button { width: 100%; text-align: left; }
+.narrative-trail li small { display: block; margin-top: 3px; }

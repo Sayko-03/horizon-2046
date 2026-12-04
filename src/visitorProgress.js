@@ -1,5 +1,5 @@
 import {rooms} from './exhibits.js'
-export const initialProgress={visited:[],fragments:[],answers:{},seen:[]}
+export const initialProgress={visited:[],fragments:[],answers:{},seen:[],narrative:[]}
 export function unlock(p){return rooms.every((_,i)=>p.fragments.includes(i)&&p.visited.includes(i))}
 export function addUnique(list,id){return list.includes(id)?list:[...list,id]}
 export const questions=[
@@ -12,4 +12,4 @@ export const questions=[
 ['What stores energy in a battery electric car?',['Steam tank','Rechargeable battery','Diesel tank'],1],
 ['What can energy-efficient buildings reduce?',['Daylight','Accessibility','Resource consumption'],2]]
 export const memories=['Intelligence is a tool for human potential.','Health innovations matter when everyone can benefit.','The planet is a shared responsibility.','Exploration begins with curiosity.','Knowledge grows when it is shared.','Energy should serve people without exhausting the planet.','Mobility connects communities.','Cities can be designed for both people and nature.']
-export function loadProgress(){try{const p=JSON.parse(localStorage.getItem('horizon-progress-v1'));return {...initialProgress,...(p||{})}}catch{return initialProgress}}
+export function loadProgress(storage=globalThis.localStorage){try{const p=JSON.parse(storage.getItem('horizon-progress-v1'));return {...initialProgress,...(p||{}),narrative:Array.isArray(p?.narrative)?p.narrative:[]}}catch{return initialProgress}}

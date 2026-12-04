@@ -216,6 +216,65 @@ export default function StationArtifact({ type, accent, reduced }) {
           })}
         {type==='greenhouse' && branches.map(side=><Box key={side} p={[side*.34,.52,0]} s={[.84,.055,1.01]} r={[0,0,side*-.45]} c={steel}/>)}
       </>
+    case 'planting-rover':
+      return <>
+        <Box p={[0,-.3,0]} s={[1.85,.12,1.12]} c="#566448"/>
+        <Box p={[.14,-.04,-.13]} s={[.92,.29,.57]} c={accent}/>
+        <Box p={[.12,.19,-.16]} s={[.46,.18,.36]} c={steel}/>
+        <Tube p={[.25,.39,-.17]} size={.05} length={.32} c={dark}/>
+        <Box p={[.25,.56,-.17]} s={[.25,.11,.18]} c={steel}/>
+        {[-.43,.18].map(z => <Box key={z} p={[.14,-.15,z]} s={[1.02,.25,.21]} c={dark}/>)}
+        <Box p={[-.53,.08,-.04]} s={[.56,.1,.12]} c={steel} r={[0,0,.3]}/>
+        <Tube p={[-.74,-.06,-.04]} size={.07} length={.28} c="#33464f"/>
+        <BoxArray color="#8cb456" items={Array.from({length: 7}, (_, i) =>
+          [[(i-3)*.245,-.13,.43],[.082,.24,.075],[0,0,i%2?.21:-.2]])}/>
+      </>
+    case 'cleanup-boat':
+      return <>
+        <Box p={[0,-.3,0]} s={[1.9,.12,1.22]} c="#2d7694"/>
+        {branches.map(z => <group key={z}>
+          <Tube p={[-.1,-.14,z*.29]} r={axle} size={.124} length={1.18} c={accent}/>
+          <Box p={[.62,-.08,z*.32]} s={[.56,.05,.064]} r={[0,z*-.37,0]} c="#f5be69"/>
+        </group>)}
+        <Box p={[-.12,.02,0]} s={[1.06,.11,.53]} c={steel}/>
+        <Box p={[-.27,.18,0]} s={[.43,.24,.32]} c={dark}/>
+        <Box p={[.44,-.08,0]} s={[.38,.015,.36]} c="#d1a772"/>
+        <BoxArray color="#f0dfb9" items={Array.from({length:5},(_, i)=>[[.39+i*.055,-.06,Math.sin(i)*.12],[.043,.036,.045]])}/>
+      </>
+    case 'microgrid':
+      return <>
+        <Box p={[0,-.3,0]} s={[1.93,.1,1.16]} c="#485b60"/>
+        <Box p={[-.53,-.12,.27]} s={[.58,.06,.38]} r={[-.33,0,0]} c="#334b79"/>
+        <BoxArray color="#9bb8d5" items={Array.from({length: 4}, (_, i) =>
+          [[-.73+i*.135,-.078,.27],[.014,.016,.35],[-.33,0,0]])}/>
+        <Tube p={[-.67,.14,-.34]} size={.039} length={.73}/>
+        <group position={[-.67,.51,-.3]}>
+          <Tube r={horizontal} size={.084} length={.08} c={accent}/>
+          {[0,1,2].map(i=><group key={i} rotation={[0,0,i*Math.PI*2/3]}>
+            <Box p={[.2,0,0]} s={[.34,.053,.032]} c={steel}/>
+          </group>)}
+        </group>
+        <Box p={[-.06,-.08,-.34]} s={[.28,.33,.27]} c="#8fa765"/>
+        <Box p={[-.06,.1,-.34]} s={[.19,.035,.16]} c="#dae6bc"/>
+        {branches.map(side=><group key={side} position={[.55,0,side*.29]}>
+          <Box p={[0,-.06,0]} s={[.51,.38,.37]} c="#d9e0da"/>
+          <Box p={[0,.163,0]} s={[.55,.06,.42]} c="#5d6f79"/>
+        </group>)}
+        <Box p={[.16,-.243,0]} s={[1.34,.035,.047]} c={accent} glow/>
+        <Box p={[.52,-.24,0]} s={[.047,.035,.72]} c={accent} glow/>
+      </>
+    case 'vertical-farm':
+      return <>
+        <Box p={[0,-.29,0]} s={[1.56,.12,.98]} c={dark}/>
+        <BoxArray color={steel} items={branches.flatMap(x=>branches.map(z=>[[x*.64,.34,z*.39],[.046,1.28,.047]]))}/>
+        {[0,1,2].map(i=><group key={i} position={[0,i*.385,0]}>
+          <Box p={[0,-.11,0]} s={[1.31,.08,.8]} c="#5b7975"/>
+          <Box p={[0,.176,-.18]} s={[1.18,.022,.065]} c="#f1f0cc" glow/>
+          <BoxArray color={i%2?'#8daf58':'#75a16d'} items={Array.from({length:12},(_, j)=>
+            [[(j%6-2.5)*.19,-.012,j<6?-.23:.19],[.102,.135,.10],[.13,0,j%2?.23:-.24]])}/>
+        </group>)}
+        <Tube p={[.72,.29,.28]} size={.042} length={1.15} c="#88c8cd"/>
+      </>
     case 'turbine':
       return <>
         <Tube p={[0,.09,0]} size={.081} length={.85}/>

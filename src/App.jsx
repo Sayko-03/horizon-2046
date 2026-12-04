@@ -1,3 +1,4 @@
+import { memoriesAtStation } from './narrativeMemories'
 import StationDialog from './StationDialog'
 import LabNPCDialog from './LabNPCDialog'
 import {stationSets,npcSets,stationTarget} from './stationData'
@@ -39,7 +40,7 @@ function ExhibitDialog({ item, close, exhibit, reduced }) {
  </dialog>
 }
 
-export default function App() {
+export default function App({ forceWelcome, introAvailable, replayIntro, readIntroduction }) {
  const [legacy, setLegacy] = useState(false)
  const [destination, setDestination] = useState(null)
  const [exhibit, setExhibit] = useState(null)
@@ -47,10 +48,10 @@ export default function App() {
  const [zone, setZone] = useState({ name: 'Temporal Nexus', gallery: -1 })
  const [walkStatus, setWalkStatus] = useState('')
  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
- const [panel,setPanel]=useState(()=>{try{return localStorage.getItem("memento-welcome-seen")?null:"Welcome"}catch{return "Welcome"}})
+ const [panel,setPanel]=useState(()=>{try{return !forceWelcome && localStorage.getItem("memento-welcome-seen")?null:"Welcome"}catch{return "Welcome"}})
  const [npc,setNpc]=useState(null)
  const [station,setStation]=useState(null)
- const inspectStation = number => setStation({ world, number })
+ const inspectStation = number => openStation(world, number)
  const [world,setWorld]=useState(-1),[transfer,setTransfer]=useState(null)
  const transferTimer=useRef(null)
  useEffect(()=>()=>clearTimeout(transferTimer.current),[])
@@ -110,13 +111,23 @@ export default function App() {
      setDestination({ ...target })
    }
  }
- function visitStation(number) {
-   const target = stationTarget(world, number)
-   const position = localPoint(world, target.x, target.r)
-   const station = stationSets[world][number]
-   const exhibit = localPoint(world, station.x, station.r)
+ function visitStation(number, department = world) {
+   const target = stationTarget(department, number)
+   const position = localPoint(department, target.x, target.r)
+   const stop = stationSets[department][number]
+   const exhibit = localPoint(department, stop.x, stop.r)
    const facing = Math.atan2(position.x - exhibit.x, position.z - exhibit.z)
-   go({ ...position, facing })
+   const destination = { ...position, facing }
+   if (department !== world) enterWorld(department, destination)
+   else go(destination)
+ }
+ function openStation(department, number) {
+   setStation({ world: department, number })
+   const discoveries = memoriesAtStation(department, number)
+   if (discoveries.length) setProgress(current => ({
+     ...current,
+     narrative: discoveries.reduce((found, memory) => addUnique(found, memory.id), current.narrative),
+   }))
  }
  function closePanel() {
    if (panel === 'Welcome') {
@@ -150,7 +161,7 @@ export default function App() {
          {year} · {title}<small>{category}</small>
        </button>)}
        <details className="catalog-stations"><summary>Department stations</summary>
-         {stationSets[i].map((stop, number) => <button key={stop.name} onClick={() => setStation({ world: i, number })}>{stop.name}</button>)}
+         {stationSets[i].map((stop, number) => <button key={stop.name} onClick={() => openStation(i, number)}>{stop.name}</button>)}
        </details>
      </article>)}
    </section> : <>
@@ -184,8 +195,12 @@ export default function App() {
          style={{ '--accent': room.color }} onClick={() => go(galleryStops[i])}>{room.tag}</button>)}</nav>
      </footer>
    </>}
-   {station!==null&&<StationDialog world={station.world} number={station.number} close={()=>setStation(null)}/>}
+   {station!==null&&<StationDialog key={station.world + ':' + station.number} world={station.world} number={station.number}
+     close={()=>setStation(null)} openStation={openStation} walk={flat ? null : () => {
+       setStation(null)
+       visitStation(station.number, station.world)
+     }}/>}
    {npc!==null&&<LabNPCDialog key={world+":"+npc} world={world} id={npc} close={()=>setNpc(null)} travel={visitStation}/>}<TemporalTransition target={transfer} reduced={reduceMotion}/>{item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
-   <VisitorTools panel={panel} openPanel={setPanel} close={closePanel} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} zone={zone.gallery} reduceMotion={reduceMotion} toggleMotion={()=>{motionOverride.current=true;setReduceMotion(v=>!v)}} toggleCatalog={()=>{closePanel();toggleCatalog()}} legacyAction={()=>{setPanel(null);resetVisit();setLegacy(true)}}/>
+   <VisitorTools introAvailable={introAvailable} replayIntro={replayIntro} readIntroduction={readIntroduction} openStation={openStation} panel={panel} openPanel={setPanel} close={closePanel} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} zone={zone.gallery} reduceMotion={reduceMotion} toggleMotion={()=>{motionOverride.current=true;setReduceMotion(v=>!v)}} toggleCatalog={()=>{closePanel();toggleCatalog()}} legacyAction={()=>{setPanel(null);resetVisit();setLegacy(true)}}/>
  </main>
 }

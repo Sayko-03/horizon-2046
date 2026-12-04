@@ -23,9 +23,9 @@ export const stationDetails = [
   [
     "Plants and soil are part of a connected ecosystem. Restoring vegetation can support pollinators, protect soil and slow runoff; local species and water availability guide suitable choices.",
     "Long-term observations help distinguish climate trends from short-term weather. Combining different measurements allows scientists to investigate warming and evaluate possible responses.",
-    "Underwater sensors and vehicles gather observations without requiring divers to reach every location. Restoration still depends on addressing pollution, warming and other pressures on marine habitats.",
+    "Cleanup crews remove floating waste before it breaks up or reaches sensitive shores. Water quality monitoring and locally planned habitat restoration address other damage. Use both and measure their outcomes separately.",
     "Greenhouses regulate growing conditions to protect crops and make better use of resources. Efficient designs must balance yields against energy, water and equipment costs.",
-    "Biodiversity includes the variety of species, genes and ecosystems. Connecting habitats and protecting native species can strengthen ecosystem resilience.",
+    "Restoration crews select locally appropriate species, plant in suitable locations and measure survival over several seasons. Robots can relieve repetitive work and gather measurements; ecologists and local communities decide what a recovering habitat needs.",
     "Water moves through evaporation, precipitation, storage and runoff. Thoughtful storage, reuse and conservation can help communities cope with floods and shortages.",
     "A circular economy aims to reduce resource extraction and waste through repair, reuse and recycling. Sorting and compaction are useful steps, but avoiding unnecessary waste comes first.",
     "Climate policy combines mitigation, which reduces greenhouse-gas emissions, with adaptation, which prepares for impacts. For example, cleaner transport can reduce emissions while flood protection improves resilience. The scales invite visitors to consider cost, fairness and long-term benefits together; there is no single universal answer."
@@ -57,7 +57,7 @@ export const stationDetails = [
     "Solar photovoltaic cells generate electricity from light. Output varies with sunlight, temperature and installation conditions, so systems can be combined with storage and other sources.",
     "Fusion research studies how light atomic nuclei can combine and release energy. Magnetic confinement is one experimental approach; practical electricity generation remains a distinct engineering challenge.",
     "Battery storage can shift electricity use across time, helping balance fluctuating supply and demand. Capacity, lifetime, materials and safety influence the appropriate design.",
-    "Transformers use electromagnetic induction to change alternating voltage. Higher transmission voltages can reduce losses for a given power transfer before voltage is lowered for users.",
+    "A microgrid coordinates generation, storage and demand. Transformers help match voltages, and a controller balances variable electricity supply. Community rules determine priority for essential services and how costs and benefits are shared.",
     "Energy systems must meet demand reliably while limiting emissions and maintaining affordability. Different communities may need different mixes of generation, storage and efficiency measures."
   ],
   [

@@ -1,3 +1,4 @@
+import { narrativeMemories } from './narrativeMemories.js'
 import { stationSets } from './stationData.js'
 import { stationExhibits } from './stationExhibits.js'
 import { stationDetails } from './stationDetails.js'
@@ -21,6 +22,8 @@ const dated = {
   'Autonomous Shuttle': '2046 / Future fiction',
 }
 
+const fictionStations = new Set(narrativeMemories.map(({ stations: [[world, station]] }) => world + ':' + station))
+
 export const stationRecords = stationSets.map((stations, world) => stations.map((station, index) => {
   if (index === 0) return {
     ...station,
@@ -35,5 +38,5 @@ export const stationRecords = stationSets.map((stations, world) => stations.map(
     position: { x: 0, r: 39 },
   }
   const [model, description] = stationExhibits[world][index - 1]
-  return { ...station, label: dated[station.name] ?? 'Concept demonstration', model, description, details: stationDetails[world][index - 1], position: station }
+  return { ...station, label: dated[station.name] ?? (fictionStations.has(world + ':' + index) ? '2046 / Future fiction' : 'Concept demonstration'), model, description, details: stationDetails[world][index - 1], position: station }
 }))
