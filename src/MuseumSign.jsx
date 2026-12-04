@@ -8,13 +8,14 @@ export default function MuseumSign({ at, width, lines, accent = '#a9edff', rotat
     canvas.width = 1024
     canvas.height = 256
     const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#0b1823'
+    ctx.fillStyle = '#f0eee7'
     ctx.fillRect(0, 0, 1024, 256)
     ctx.fillStyle = accent
     ctx.fillRect(0, 0, 1024, 8)
-    ctx.font = '600 76px Arial'
+    ctx.fillStyle = '#263b48'
+    ctx.font = '500 76px Arial'
     ctx.fillText(title, 45, subtitle ? 111 : 153, 934)
-    ctx.fillStyle = '#e2eff5'
+    ctx.fillStyle = '#52656c'
     ctx.font = '42px Arial'
     if (subtitle) ctx.fillText(subtitle, 45, 190, 934)
     const map = new CanvasTexture(canvas)

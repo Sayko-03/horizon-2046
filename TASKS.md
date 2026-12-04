@@ -41,3 +41,21 @@ The exhibit models are symbolic. Higher-detail models, exhibit research and cita
 
 ## Handoff
 Update completed tasks with actual evidence; do not mark planned functionality as complete. Do not merge main without approval. 
+
+## Premium design iteration
+- Added original procedural curved gallery frames, ceiling ribbons, architectural wall graphics and brighter stone/metal finishes inspired by contemporary future-museum architecture (not a replica).
+- Preserved existing collision geometry and FPS navigation. No third-party models or textures added.
+- Local navigation tests, lint and build passed before UI polish; visual and GPU checks remain pending. Exterior redesign and photorealistic assets remain open.
+
+## Landmark architecture experiment
+- Replaced rectangular FPS floor plan with a radial exhibition promenade, curved shell, central planted void, glass guardrail and procedural studio reflections. Inspired by Killa Design's Museum of the Future concept: https://www.killadesign.com/portfolio/museum-of-the-future/ (original geometry, not a replica).
+- Updated navigation bounds and tests to reflect annular floor plan. All six destinations connected in unit tests; visual inspection and browser/GPU performance still pending. The legacy exterior has not been redesigned.
+
+## Visitor experience iteration
+- Added live interactive map, local-storage passport/stamps, timeline with year/category filters, symbolic 3D artifact viewer, five memory crystals, scripted narrated guide, five-question quiz, unlockable memory vault interaction, optional synthesized ambient audio, and three render-resolution settings.
+- Brandak genuine pack not integrated: pack link inaccessible during implementation. Passport uses original provisional art; challenge remains open.
+- Secret vault is an unlocked 3D installation and dialog, not a separate enclosed room. Browser interaction, speech/audio support, visual and real-device GPU checks remain pending. Local unit tests 8/8, lint clean, production build passes with existing chunk warning.
+
+## Expanded museum iteration
+- Based on V1.1 visitor-experience, excluding the partner challenge showcase. Added Energy, Transport and Smart Cities; eight departments and sixteen exhibit models authored procedurally, shared by scene and inspector. These are recognizable illustrative models, not photorealistic external assets.
+- Updated circular layout, minimap, passport, memory vault, guide, timeline and quiz for eight departments. Shift-to-run and eased automatic walk/turn speeds. All 81 ordered stop pairs checked for collision-safe routes by tests. 8/8 tests pass, lint clean, build succeeds with chunk-size warning. Browser/GPU validation remains pending.

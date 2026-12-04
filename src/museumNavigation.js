@@ -1,8 +1,9 @@
-import { solids } from './museumLayout.js'
+import { solids, innerRadius, outerRadius } from './museumLayout.js'
 
 const radius = .32
 const grid = .5
-const limits = { x: 29.8 - radius, z: 14.8 - radius }
+const minRadius=innerRadius+radius
+const maxRadius=outerRadius-radius
 const walls = solids.map(({ x, z, w, d }) => ({
   left: x - w / 2 - radius,
   right: x + w / 2 + radius,
@@ -11,7 +12,7 @@ const walls = solids.map(({ x, z, w, d }) => ({
 }))
 
 export function walkable({ x, z }) {
-  return Math.abs(x) < limits.x && Math.abs(z) < limits.z &&
+  return Math.hypot(x,z)>minRadius && Math.hypot(x,z)<maxRadius &&
     walls.every(wall => x < wall.left || x > wall.right || z < wall.back || z > wall.front)
 }
 
@@ -24,7 +25,10 @@ function axisInterval(start, end, min, max) {
 }
 
 export function canWalk(from, to) {
-  if (!walkable(to)) return false
+  if (!walkable(from) || !walkable(to)) return false
+  const dx=to.x-from.x, dz=to.z-from.z
+  const t=Math.max(0,Math.min(1,-(from.x*dx+from.z*dz)/(dx*dx+dz*dz||1)))
+  if(Math.hypot(from.x+t*dx,from.z+t*dz)<=minRadius)return false
   return walls.every(wall => {
     const [nearX, farX] = axisInterval(from.x, to.x, wall.left, wall.right)
     const [nearZ, farZ] = axisInterval(from.z, to.z, wall.back, wall.front)
