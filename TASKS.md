@@ -87,5 +87,5 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 ## Brandak MEMENTO
 - [x] Two genuine customized Brandak exports integrated in Guide and Memories; search empty state repurposed as a missing memory mission.
 - [x] MEMENTO visible branding and explanatory note in docs/brandak.md.
-- [ ] Third onboarding export not available locally (optional).
+- [x] Third genuine onboarding export integrated in first-visit Welcome dialog, reopenable from header.
 - [ ] Browser validation, deployment, public URL and matching evidence.

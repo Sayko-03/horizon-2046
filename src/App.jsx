@@ -91,7 +91,7 @@ export default function App() {
  const [zone, setZone] = useState({ name: 'Temporal Nexus', gallery: -1 })
  const [walkStatus, setWalkStatus] = useState('')
  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
- const [panel,setPanel]=useState(null)
+ const [panel,setPanel]=useState(()=>{try{return localStorage.getItem("memento-welcome-seen")?null:"Welcome"}catch{return "Welcome"}})
  const [npc,setNpc]=useState(null)
  const [station,setStation]=useState(null)
  const [world,setWorld]=useState(-1),[transfer,setTransfer]=useState(null)
@@ -153,7 +153,7 @@ export default function App() {
      reducedMotion={reduceMotion} onLocation={onLocation} onWalkStatus={setWalkStatus}/></div>}
    <header>
      <div className="wordmark"><img className="memento-logo" src={import.meta.env.BASE_URL+"brand/memento.png"} alt="MEMENTO"/><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div>
-     <div className="header-actions">{["Passport","Memories","Timeline","Guide","Settings"].map(p=><button key={p} onClick={()=>setPanel(p)}>{p}</button>)}</div></header>
+     <div className="header-actions">{["Welcome","Passport","Memories","Timeline","Guide","Settings"].map(p=><button key={p} onClick={()=>setPanel(p)}>{p}</button>)}</div></header>
 
    <Ambient enabled={sound&&!legacy} zone={zone.gallery}/>{!flat&&<Minimap position={position} go={go} visited={progress.visited} unlocked={unlock(progress)} world={world} visitStation={visitStation}/>}
    {flat ? <section className="flat-catalog" aria-label="Exhibit catalog" tabIndex={0}>
@@ -182,6 +182,6 @@ export default function App() {
    </>}
    {station!==null&&<StationDialog world={world} number={station} close={()=>setStation(null)}/>}
    {npc!==null&&<LabNPCDialog key={world+":"+npc} world={world} id={npc} close={()=>setNpc(null)} travel={visitStation}/>}<TemporalTransition target={transfer} reduced={reduceMotion}/>{item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
-   <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} zone={zone.gallery} reduceMotion={reduceMotion} toggleMotion={()=>{motionOverride.current=true;setReduceMotion(v=>!v)}} toggleCatalog={()=>{setPanel(null);toggleCatalog()}} legacyAction={()=>{setPanel(null);resetVisit();setLegacy(true)}}/>
+   <VisitorTools panel={panel} openPanel={setPanel} close={()=>{if(panel==="Welcome"){try{localStorage.setItem("memento-welcome-seen","1")}catch{/* storage unavailable */}}setPanel(null)}} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} zone={zone.gallery} reduceMotion={reduceMotion} toggleMotion={()=>{motionOverride.current=true;setReduceMotion(v=>!v)}} toggleCatalog={()=>{setPanel(null);toggleCatalog()}} legacyAction={()=>{setPanel(null);resetVisit();setLegacy(true)}}/>
  </main>
 }
