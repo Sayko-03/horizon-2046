@@ -89,3 +89,11 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 - [x] MEMENTO visible branding and explanatory note in docs/brandak.md.
 - [x] Third genuine onboarding export integrated in first-visit Welcome dialog, reopenable from header.
 - [ ] Browser validation, deployment, public URL and matching evidence.
+
+## MEMENTO final polish
+
+- Created `feature/final-polish` from merged Brandak baseline `0cf74d2`, which is tree-identical to `a0c06e8`. Preserved all three genuine Brandak exports byte for byte and retained the MEMENTO identity.
+- Reduced the cast to one interactive guide per department. Added role-specific uniforms, grounded human idle and dialogue poses, and separate android patrol, turn and talking behavior inside reserved footprints. Trimmed the unused embedded texture from the local human GLB and updated the license register.
+- Added content panels for every station including orientation points and flagship installations. Middle displays offer an on-demand model preview with a keyboard-operable rotation control. Refined representative models, reused geometry and materials, and instanced repeated model parts.
+- Added station access to the 2D catalog, compacted the visitor controls, and restored automatic travel from a department to the unlocked Memory Vault. The active department stays isolated. Reflection quality follows the graphics preset and the legacy experience loads on request.
+- `npm ci`, lint, 16 unit tests, and the production build passed. Chromium verified the 80 station panels, guide dialogues, physical portal pairs, mobile floor taps, keyboard movement, the three Brandak integrations, and the vault route. [Evidence and limitations](docs/final-polish/README.md).

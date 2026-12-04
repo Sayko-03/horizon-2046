@@ -11,3 +11,7 @@ Les trois exports personnalisés sont conservés sans redessin dans public/brand
 
 ## Vérification pour le jury
 Depuis le lien public, ouvrir Welcome, Guide, puis Memories et Recover memory. Inspecter une exposition ou collecter un cristal, puis vérifier la progression. Les captures doivent être réalisées sur la version réellement déployée. Le déploiement public n'est pas revendiqué à ce stade. Compléter avec le lien final et la vérification navigateur après fusion par l'équipe.
+
+## Vérification sur la branche final-polish
+
+Les trois fichiers sont identiques à ceux du commit `a0c06e8`. Chromium a chargé les trois illustrations et vérifié que Recover memory mène au premier département dont le fragment manque. Captures du build de prévisualisation : [Welcome](final-polish/brandak-welcome.jpg), [Guide](final-polish/brandak-guide.jpg), [Memories](final-polish/brandak-memories.jpg). La publication publique reste à confirmer par l’équipe.

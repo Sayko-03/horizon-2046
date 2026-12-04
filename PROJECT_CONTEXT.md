@@ -20,3 +20,7 @@ Selected: Brandak, CGI, AXOPEN, Quicky Prime DocAgent, Kernel Panic Systems peng
 
 ## Collaboration
 Private repository: https://github.com/Sayko-03/horizon-2046 . Local Windows path: C:/Users/user/museum-3d. GitHub is the source of truth. ChatGPT and Codex do not automatically share live conversation context or local files. Keep decisions and progress in these files. Budget target 0 DT. Hardware target includes ordinary laptops; development machine RTX 3050 4GB / 16 GB RAM. 
+
+## MEMENTO production candidate
+
+MEMENTO is the validated visitor-facing name and identity. The current experience has eight independently loaded departments reached through the Temporal Nexus, with continuous first-person navigation inside each department. Every department has ten station records and one interactive guide. Historical dates, future fiction and concept displays are distinguished in the station UI. The three genuine Brandak exports support Welcome, Guide and the missing-memory mission. See [Brandak integration](docs/brandak.md) and [final-polish verification](docs/final-polish/README.md).
