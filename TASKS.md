@@ -83,3 +83,9 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 - Remaining work includes a broader licensed character cast, richer walk/idle/talk animation libraries, higher-detail exhibit assets, and profiling on the target RTX 3050 laptop. No partner challenge completion is claimed.
 - Verification: `npm ci`, `npm test` (14/14), `npm run lint` and `npm run build` passed. Final Chromium smoke pass exercised all eight departures and returns through navigation and all 32 directory dialogues without page or console errors. Canvas checks covered all eight physical gate and return pairs and one direct 3D NPC interaction. Browser walking reached a rear station and the main installation; the unit suite verifies all 80 destination routes. [Screenshots and test scope](docs/production-museum/README.md).
 - Performance: one 4-second sample in Technology with animations enabled recorded 3.9 rAF callbacks per second at Medium (900 × 540 canvas) and 1.5 at Low (675 × 405 canvas) on software-rendered SwiftShader. These short, variable samples measure the cloud browser and do not establish GPU performance or a preset ranking. The entry JavaScript chunk is about 1.31 MB minified (368 KB gzip), so Vite's size warning remains. The lazily loaded department displays add about 84 KB minified (25 KB gzip).
+
+## Brandak MEMENTO
+- [x] Two genuine customized Brandak exports integrated in Guide and Memories; search empty state repurposed as a missing memory mission.
+- [x] MEMENTO visible branding and explanatory note in docs/brandak.md.
+- [ ] Third onboarding export not available locally (optional).
+- [ ] Browser validation, deployment, public URL and matching evidence.
