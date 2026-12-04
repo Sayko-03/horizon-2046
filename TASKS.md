@@ -97,3 +97,7 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 - Added content panels for every station including orientation points and flagship installations. Middle displays offer an on-demand model preview with a keyboard-operable rotation control. Refined representative models, reused geometry and materials, and instanced repeated model parts.
 - Added station access to the 2D catalog, compacted the visitor controls, and restored automatic travel from a department to the unlocked Memory Vault. The active department stays isolated. Reflection quality follows the graphics preset and the legacy experience loads on request.
 - `npm ci`, lint, 16 unit tests, and the production build passed. Chromium verified the 80 station panels, guide dialogues, physical portal pairs, mobile floor taps, keyboard movement, the three Brandak integrations, and the vault route. [Evidence and limitations](docs/final-polish/README.md).
+
+## Station viewer interaction fix
+- Restored direct orbit drag, scroll zoom and touch pinch for existing station previews. Added automatic model framing, reset and keyboard-operable rotate/zoom buttons. On-demand rendering and lazy loading are retained.
+- Verified on local headless Edge (Climate Choices, accessible catalog): drag and wheel changed rendered canvas, Reset view restored identical screenshot, no runtime exceptions. Touch gestures and other station previews not separately browser-tested.

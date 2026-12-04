@@ -90,3 +90,11 @@
   .fps-museum .nearby-exhibits { top: 80px; bottom: auto; left: auto; right: 14px; }
   .fps-museum .department-map { bottom: 165px; width: 76px; }
 }
+
+/* On-demand interactive station viewer */
+.station-preview > .station-preview-viewport { height: min(38dvh, 320px); min-height: 140px; touch-action: none; cursor: grab; }
+.station-preview-viewport:active { cursor: grabbing; }
+.station-preview-viewport canvas { touch-action: none; }
+.station-preview .station-preview-hint { margin: 0; font-size: .8rem; }
+.station-preview-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.station-preview-actions button { margin: 0; padding: 6px 10px; font-size: .8rem; }
