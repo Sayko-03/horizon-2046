@@ -4,6 +4,7 @@ export const eyeHeight=1.72
 export const innerRadius=7
 export const outerRadius=48
 export const entrance={x:0,z:15,facing:0}
+export const vaultPosition={x:0,z:10,facing:0}
 export const angles=rooms.map((_,i)=>-Math.PI+(i+1)*2*Math.PI/(rooms.length+1))
 export const polar=(r,a)=>({x:r*Math.sin(a),z:-r*Math.cos(a)})
 export const localPoint=(i,x,r)=>({x:x*Math.cos(angles[i])+r*Math.sin(angles[i]),z:x*Math.sin(angles[i])-r*Math.cos(angles[i])})

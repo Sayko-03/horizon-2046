@@ -1,13 +1,13 @@
 import { Component, Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
-import { AnimationMixer, Box3, Color, LoopOnce, MathUtils, Vector3 } from 'three'
+import { AnimationMixer, Box3, BufferAttribute, Color, LoopOnce, MathUtils, Quaternion, Vector3 } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { npcPost } from './stationData'
 import MuseumSign from './MuseumSign'
 
 const base = import.meta.env.BASE_URL + 'models/'
-const uniforms = ['#e9dcd0', '#2b6586', '#e6a94d', '#a33e57']
+const axis = new Vector3(0, 0, 1)
 
 class ModelBoundary extends Component {
   state = { failed: false }
@@ -15,80 +15,158 @@ class ModelBoundary extends Component {
   render() { return this.state.failed ? this.props.fallback : this.props.children }
 }
 
-function Avatar({ human, accent, id, world, reduced, talking }) {
-  const { scene, animations } = useGLTF(base + (human ? 'CesiumMan.glb' : 'RobotExpressive.glb'))
-  const { object, fit, materials, mixer } = useMemo(() => {
+function recolor(mesh, npc) {
+  const geometry = mesh.geometry.clone()
+  const positions = geometry.attributes.position
+  const colors = new Float32Array(positions.count * 3)
+  const uniform = new Color(npc.uniform)
+  const trim = new Color(npc.trim)
+  const badge = new Color(npc.badge)
+  const boots = new Color('#283747')
+  const skin = new Color(npc.name === 'Amara' ? '#845943' : '#c98e70')
+  for (let index = 0; index < positions.count; index++) {
+    const z = positions.getZ(index)
+    const side = Math.abs(positions.getY(index))
+    let color = uniform
+    if (z < .20) color = boots
+    else if (z > 1.32) color = npc.name === 'Commander Vega' ? trim : skin
+    else if (side > .48) color = trim
+    else if (z > 1.12 && side > .23) color = trim
+    else if (z > 1.03 && z < 1.13 && side > .07 && side < .22) color = badge
+    color.toArray(colors, index * 3)
+  }
+  geometry.setAttribute('color', new BufferAttribute(colors, 3))
+  mesh.geometry = geometry
+  return geometry
+}
+
+function Avatar({ npc, reduced, talking, world }) {
+  const android = npc.rig === 'android'
+  const { scene, animations } = useGLTF(base + (android ? 'RobotExpressive.glb' : 'CesiumMan.glb'))
+  const asset = useMemo(() => {
     const object = clone(scene)
+    const mixer = new AnimationMixer(object)
+    if (!android) {
+      const pose = mixer.clipAction(animations[0]).play()
+      pose.time = .02
+      pose.paused = true
+      mixer.update(0)
+    }
     object.updateMatrixWorld(true)
     const bounds = new Box3().setFromObject(object, true)
-    const scale = 1.78 / Math.max(bounds.getSize(new Vector3()).y, .01)
+    const scale = (android ? 1.67 : 1.78) / Math.max(bounds.max.y - bounds.min.y, .01)
     const materials = new Map()
-    object.traverse(mesh => {
-      if (!mesh.isMesh) return
-      // A posed skin can extend beyond the GLB's bind-pose frustum bounds.
-      if (mesh.isSkinnedMesh) mesh.frustumCulled = false
-      if (!materials.has(mesh.material)) {
-        const source = mesh.material
+    const geometries = []
+    const joints = []
+    object.traverse(node => {
+      if (node.isBone && !android && /torso_joint_2|neck_joint_1|arm_joint_R__2/.test(node.name)) {
+        joints.push({ node, rest: node.quaternion.clone() })
+      }
+      if (!node.isMesh) return
+      if (node.isSkinnedMesh) node.frustumCulled = false
+      if (!android) geometries.push(recolor(node, npc))
+      if (!materials.has(node.material)) {
+        const source = node.material
         const material = source.clone()
-        if (human) {
-          material.map = null
-          material.color.set(uniforms[id])
-          material.roughness = .64
+        material.roughness = android ? .4 : .66
+        if (!android) {
+          material.color.set('white')
+          material.vertexColors = true
         } else if (source.name === 'Main') {
-          material.color.lerp(new Color(accent), .42)
+          material.color.set(npc.uniform)
+        } else if (source.name === 'Grey') {
+          material.color.set(npc.trim)
         }
         materials.set(source, material)
       }
-      mesh.material = materials.get(mesh.material)
+      node.material = materials.get(node.material)
     })
-    return { object, fit: { scale, offset: -bounds.min.y * scale }, materials, mixer: new AnimationMixer(object) }
-  }, [scene, human, id, accent])
+    return { object, scale, offset: -bounds.min.y * scale, mixer, materials, geometries, joints }
+  }, [scene, animations, android, npc])
   const body = useRef()
-  const clock = useRef(0)
-  const mode = useRef(null)
-  const current = useRef(null)
-  useEffect(() => () => {
-    mixer.stopAllAction()
-    mixer.uncacheRoot(object)
-    for (const material of materials.values()) material.dispose()
-  }, [mixer, object, materials])
+  const time = useRef(world * .9)
+  const actionName = useRef('')
+  const current = useRef()
+  const offset = useMemo(() => new Quaternion(), [])
+  const position = useMemo(() => new Vector3(), [])
+  const direction = useMemo(() => new Vector3(), [])
+  const gesture = useRef(0)
 
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, .08)
-    if (!reduced && !talking) clock.current += dt
-    const cycle = (clock.current + id * 1.8) % 11
-    const moving = !reduced && !talking && cycle >= 4 && cycle < 8
-    const shift = cycle < 4 ? 0 : cycle < 6 ? (cycle - 4) * .24 : cycle < 8 ? (8 - cycle) * .24 : 0
-    body.current.position.z = reduced ? 0 : shift
-    const heading = moving ? cycle < 6 ? 0 : Math.PI : id % 2 ? -.28 : .28
-    body.current.rotation.y = reduced ? heading : MathUtils.damp(body.current.rotation.y, heading, 7, dt)
-    body.current.rotation.z = !reduced && human && talking ? .045 * Math.sin(performance.now() * .004) : 0
-    body.current.position.y = !reduced && human && !moving ? .009 * Math.sin(performance.now() * .0025) : 0
-    const next = reduced ? '' : talking ? 'Wave' : moving ? 'Walking' : 'Idle'
-    if (next !== mode.current) {
-      if (reduced) mixer.stopAllAction()
-      else current.current?.fadeOut(.18)
-      const clip = human ? animations[0] : animations.find(clip => clip.name === next)
-      current.current = clip ? mixer.clipAction(clip).reset().play() : null
-      if (human && current.current && !moving) {
-        current.current.time = .18
-        current.current.paused = true
-        // Bake a neutral walking-cycle pose even when reduced motion stops frame updates.
-        mixer.update(0)
-      } else {
-        current.current?.fadeIn(.18)
+  useEffect(() => () => {
+    asset.mixer.stopAllAction()
+    asset.mixer.uncacheRoot(asset.object)
+    for (const material of asset.materials.values()) material.dispose()
+    for (const geometry of asset.geometries) geometry.dispose()
+  }, [asset])
+
+  useFrame(({ camera }, delta) => {
+    const group = body.current
+    if (reduced) {
+      if (android && actionName.current !== 'Standing') {
+        asset.mixer.stopAllAction()
+        const clip = animations.find(clip => clip.name === 'Standing')
+        if (clip) asset.mixer.clipAction(clip).play()
+        asset.mixer.update(0)
+        actionName.current = 'Standing'
       }
-      if (!human && next === 'Wave' && current.current) current.current.setLoop(LoopOnce, 1)
-      mode.current = next
+      group.position.z = 0
+      group.rotation.y = npc.x < 0 ? .58 : -.58
+      for (const { node, rest } of asset.joints) node.quaternion.copy(rest)
+      return
     }
-    if (!reduced) mixer.update(dt)
+    group.getWorldPosition(position).sub(camera.position)
+    camera.getWorldDirection(direction)
+    if (position.lengthSq() > 600 || (!talking && direction.dot(position.normalize()) < .22)) return
+    const dt = Math.min(delta, .12)
+    if (!talking) time.current += dt
+    if (!android) {
+      gesture.current = MathUtils.damp(gesture.current, talking ? 1 : 0, 7, dt)
+      for (const { node, rest } of asset.joints) {
+        const isArm = node.name.includes('arm')
+        const wave = Math.sin(performance.now() / (isArm ? 290 : 420))
+        const amount = (isArm ? .31 : .085) * wave * gesture.current + Math.sin(time.current * 1.7) * .016
+        node.quaternion.copy(rest).multiply(offset.setFromAxisAngle(axis, amount))
+      }
+      return
+    }
+
+    const cycle = time.current % 12
+    const outbound = cycle >= 4 && cycle < 5.5
+    const returning = cycle >= 6.3 && cycle < 7.8
+    const target = npc.x < 0 ? .58 : -.58
+    const turn = cycle < 4 ? target : cycle < 5.5 ? 0 : cycle < 6.3
+      ? Math.PI * MathUtils.smoothstep(cycle, 5.5, 6.3) : cycle < 7.8 ? Math.PI : target
+    group.position.z = MathUtils.clamp(Math.min(cycle - 4, 7.8 - cycle) * .36, 0, .54)
+    const facing = talking ? target : turn
+    const difference = Math.atan2(Math.sin(facing - group.rotation.y), Math.cos(facing - group.rotation.y))
+    group.rotation.y += difference * (1 - Math.exp(-dt * 9))
+    const name = talking ? 'Wave' : outbound || returning ? 'Walking' : 'Idle'
+    if (name !== actionName.current) {
+      const previous = current.current
+      const clip = animations.find(clip => clip.name === name)
+      const action = asset.mixer.clipAction(clip).reset().play()
+      if (name === 'Wave') {
+        action.setLoop(LoopOnce, 1)
+        action.clampWhenFinished = true
+      }
+      if (name === 'Walking') action.setEffectiveTimeScale(.7)
+      if (previous && actionName.current !== 'Standing') action.crossFadeFrom(previous, .18)
+      else if (actionName.current === 'Standing') asset.mixer.existingAction(animations.find(clip => clip.name === 'Standing'))?.stop()
+      current.current = action
+      actionName.current = name
+    }
+    asset.mixer.update(dt)
   })
-  return <group ref={body}><group scale={fit.scale} position={[0, fit.offset, 0]}>
-    <primitive object={object} dispose={null}/>
-  </group>{human && world === 3 && <mesh position={[0, 1.63, 0]}>
-    <sphereGeometry args={[.163, 20, 14]}/>
-    <meshPhysicalMaterial color="#b5ddf2" metalness={.5} roughness={.18} transparent opacity={.64}/>
-  </mesh>}</group>
+
+  return <group ref={body} rotation={[0, npc.x < 0 ? .58 : -.58, 0]}>
+    <group scale={asset.scale} position={[0, asset.offset, 0]}>
+      <primitive object={asset.object} dispose={null}/>
+    </group>
+    {world === 3 && <mesh position={[0, 1.68, .035]}>
+      <sphereGeometry args={[.168, 18, 12, 0, Math.PI * 2, 0, Math.PI * .63]}/>
+      <meshStandardMaterial color="#acc9ee" metalness={.52} roughness={.23} transparent opacity={.76}/>
+    </mesh>}
+  </group>
 }
 
 function StandIn({ accent }) {
@@ -98,20 +176,22 @@ function StandIn({ accent }) {
   </group>
 }
 
-export default function StationNPC({ npc, id, world, reduced, talk, accent, active }) {
+export default function StationNPC({ npc, world, reduced, talk, accent, active }) {
   const post = npcPost(npc)
-  const human = id !== 1 && !(world === 0 && id === 2)
   const fallback = <StandIn accent={accent}/>
-  return <group position={[post.x, 0, -post.r]} onClick={event => { event.stopPropagation(); talk(id) }}>
-    <group>
-      <mesh position={[0, .9, 0]}>
-        <boxGeometry args={[1.2, 1.9, 1.45]}/>
-        <meshBasicMaterial colorWrite={false} depthWrite={false}/>
-      </mesh>
-      <ModelBoundary fallback={fallback}><Suspense fallback={fallback}>
-        <Avatar human={human} world={world} accent={accent} id={id} reduced={reduced} talking={active === id}/>
-      </Suspense></ModelBoundary>
-      <MuseumSign at={[0, 2.16, .31]} width={1.58} lines={[npc.name, npc.role]} accent={accent}/>
-    </group>
+  const hover = (event, on) => {
+    event.stopPropagation()
+    event.nativeEvent.target.style.cursor = on ? 'pointer' : ''
+  }
+  return <group position={[post.x, 0, -post.r]} onClick={event => { event.stopPropagation(); talk(0) }}
+    onPointerOver={event => hover(event, true)} onPointerOut={event => hover(event, false)}>
+    <mesh position={[0, .94, .22]}>
+      <boxGeometry args={[1.24, 1.88, 1.34]}/>
+      <meshBasicMaterial colorWrite={false} depthWrite={false}/>
+    </mesh>
+    <ModelBoundary fallback={fallback}><Suspense fallback={fallback}>
+      <Avatar npc={npc} world={world} reduced={reduced} talking={active === 0}/>
+    </Suspense></ModelBoundary>
+    <MuseumSign at={[0, 2.06, .31]} width={1.78} lines={[npc.name, npc.role]} accent={accent}/>
   </group>
 }

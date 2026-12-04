@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react'
-import { stationSets, departmentNames } from './stationData'
-import { stationExhibits } from './stationExhibits'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { departmentNames } from './stationData'
+import { stationRecords } from './stationRecords'
+
+const StationPreview = lazy(() => import('./StationPreview'))
 
 export default function StationDialog({ world, number, close }) {
   const ref = useRef()
-  const { name } = stationSets[world][number]
-  const [, description] = stationExhibits[world][number - 1]
+  const [preview, setPreview] = useState(false)
+  const { name, label, description, model } = stationRecords[world][number]
   useEffect(() => {
     const dialog = ref.current
     const trigger = document.activeElement
@@ -20,6 +22,13 @@ export default function StationDialog({ world, number, close }) {
     <button className="close" onClick={close}>Close</button>
     <div className="eyebrow">{departmentNames[world]} / Station {number + 1}</div>
     <h1 id="station-title">{name}</h1>
+    <p className="station-category">{label}</p>
     <p>{description}</p>
+    {model && <button aria-expanded={preview} onClick={() => setPreview(value => !value)}>
+      {preview ? 'Hide model' : 'Inspect 3D model'}
+    </button>}
+    {preview && <Suspense fallback={<p role="status">Loading model…</p>}>
+      <StationPreview world={world} model={model}/>
+    </Suspense>}
   </dialog>
 }

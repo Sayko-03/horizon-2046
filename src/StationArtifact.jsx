@@ -1,20 +1,48 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { BoxGeometry, CylinderGeometry, MeshBasicMaterial, MeshStandardMaterial, Object3D, TorusGeometry, Vector3 } from 'three'
 
 const steel = '#92abb9'
 const dark = '#233745'
+const unitBox = new BoxGeometry()
+const cylinders = new Map()
+const rings = new Map()
+const materials = new Map()
+
+function finish(color, glow = false) {
+  const key = color + glow
+  if (!materials.has(key)) materials.set(key, glow ? new MeshBasicMaterial({ color }) :
+    new MeshStandardMaterial({ color, metalness: .34, roughness: .46 }))
+  return materials.get(key)
+}
+
 function Box({ p, s, c = steel, r, glow }) {
-  return <mesh position={p} rotation={r}><boxGeometry args={s}/>
-    {glow ? <meshBasicMaterial color={c}/> : <meshStandardMaterial color={c} metalness={.38} roughness={.42}/>}
-  </mesh>
+  return <mesh position={p} rotation={r} scale={s} geometry={unitBox} material={finish(c, glow)}/>
 }
 function Tube({ p, r, size, c = steel, length = .7, sides = 24 }) {
-  return <mesh position={p} rotation={r}><cylinderGeometry args={[size, size, length, sides]}/>
-    <meshStandardMaterial color={c} metalness={.45} roughness={.42}/>
-  </mesh>
+  if (!cylinders.has(sides)) cylinders.set(sides, new CylinderGeometry(1, 1, 1, sides))
+  return <mesh position={p} rotation={r} scale={[size, length, size]} geometry={cylinders.get(sides)} material={finish(c)}/>
 }
 function Ring({ p, r, size, c, thickness = .045 }) {
-  return <mesh position={p} rotation={r}><torusGeometry args={[size, thickness, 9, 32]}/><meshStandardMaterial color={c} metalness={.3}/></mesh>
+  const key = size + '/' + thickness
+  if (!rings.has(key)) rings.set(key, new TorusGeometry(size, thickness, 8, 28))
+  return <mesh position={p} rotation={r} geometry={rings.get(key)} material={finish(c)}/>
+}
+function BoxArray({ items, color, glow }) {
+  const instances = useRef()
+  useLayoutEffect(() => {
+    const transform = new Object3D()
+    for (const [index, [position, size, rotation]] of items.entries()) {
+      transform.position.set(...position)
+      transform.scale.set(...size)
+      transform.rotation.set(...(rotation ?? [0, 0, 0]))
+      transform.updateMatrix()
+      instances.current.setMatrixAt(index, transform.matrix)
+    }
+    instances.current.instanceMatrix.needsUpdate = true
+    instances.current.computeBoundingSphere()
+  }, [items])
+  return <instancedMesh ref={instances} args={[unitBox, finish(color, glow), items.length]}/>
 }
 const horizontal = [Math.PI / 2, 0, 0]
 const axle = [0, 0, Math.PI / 2]
@@ -22,8 +50,12 @@ const branches = [-1, 1]
 
 export default function StationArtifact({ type, accent, reduced }) {
   const motion = useRef()
-  useFrame(({ clock }) => {
+  const sight = useMemo(() => [new Vector3(), new Vector3()], [])
+  useFrame(({ clock, camera }) => {
     if (!motion.current || reduced) return
+    const [toward, forward] = sight
+    motion.current.getWorldPosition(toward).sub(camera.position)
+    if (toward.lengthSq() > 625 || camera.getWorldDirection(forward).dot(toward.normalize()) < .1) return
     const t = clock.elapsedTime
     if (type === 'arm') motion.current.rotation.z = -.24 + Math.sin(t * 1.1) * .42
     if (type === 'turbine') motion.current.rotation.z = t * 2.2
@@ -50,28 +82,49 @@ export default function StationArtifact({ type, accent, reduced }) {
         {type === 'camera' && <Tube p={[0, .88, -.23]} size={.12} length={.19} r={horizontal} c={dark}/>}
         {type === 'table' && branches.map(side => <Box key={side} p={[side * .36, .32, 0]} s={[.4, .065, .27]} c={accent}/>)}
       </>
-    case 'chip':
     case 'solar':
+      return <group rotation={[-.47, -.25, 0]}>
+        <Box p={[0, -.26, 0]} s={[1.82, .18, .99]} c={steel}/>
+        <BoxArray color="#263e65" items={Array.from({length: 18}, (_, i) =>
+          [[(i % 6 - 2.5) * .28, -.15, (Math.floor(i / 6) - 1) * .28], [.263,.035,.263]])}/>
+        <BoxArray color="#9fbbcb" items={Array.from({length: 12}, (_, i) =>
+          [[(i % 6 - 2.5) * .28, -.13, Math.floor(i / 6) * .54 - .27], [.24,.009,.017]])}/>
+      </group>
+    case 'chip':
+      return <>
+        <Box p={[0,-.25,0]} s={[1.66,.12,1.05]} c="#285359"/>
+        <Box p={[0,-.09,0]} s={[.8,.2,.65]} c={dark}/>
+        <Box p={[0,.018,0]} s={[.58,.035,.46]} c={accent}/>
+        <BoxArray color="#d4a963" items={Array.from({length: 22}, (_, i) =>
+          [[(i%11-5)*.11,-.16,i<11?-.4:.4], [.036,.036,.16]])}/>
+      </>
+    case 'books':
+      return <>
+        <Box p={[0,-.27,0]} s={[1.7,.13,.72]} c="#845e46"/>
+        {Array.from({length: 8}, (_, i) => <group key={i} position={[(i-3.5)*.185,.05 + (i%3)*.04,0]}
+          rotation={[0,0,i===7?-.14:0]}>
+          <Box s={[.152, .52 + i%3*.08, .42]} c={['#934f58','#416665','#a77b52',accent][i%4]}/>
+          <Box p={[0,.086,.22]} s={[.114,.027,.018]} c="#e5c590"/>
+        </group>)}
+      </>
     case 'battery':
     case 'server':
     case 'press':
-    case 'transformer':
-    case 'books':
+    case 'transformer': {
+      const cells = type === 'battery' || type === 'transformer'
       return <group rotation={[0, -.18, 0]}>
         <Box p={[0, -.27, 0]} s={[1.65, .12, .94]} c={dark}/>
-        {Array.from({ length: type === 'solar' ? 12 : 6 }, (_, i) => {
-          const row = Math.floor(i / 3), x = (i % 3 - 1) * .47
-          const y = type === 'solar' ? .1 + row * .14 : row * .35
-          const z = type === 'solar' ? .48 - row * .27 : -.08
-          return <group key={i} position={[x, y, z]}>
-            {['battery', 'transformer'].includes(type)
-              ? <><Tube size={.15} length={.29} c={i % 2 ? accent : steel}/><Tube p={[0, .18, 0]} size={.06} length={.08} c={steel}/></>
-              : <><Box s={[.42, type === 'books' ? .27 : .16, .22]} c={type === 'solar' ? '#223963' : i % 2 ? accent : dark}/><Box p={[0, .015, .118]} s={[.29, .027, .016]} c={accent} glow/></>}
-          </group>
-        })}
-        {type === 'chip' && <Box p={[0, .48, 0]} s={[.65, .06, .45]} c={accent}/>}
-        {type === 'press' && <Box p={[0, .55, 0]} s={[1.55, .15, .56]} c={steel}/>}
+        {cells ? Array.from({length: 6}, (_, i) => <group key={i} position={[(i%3-1)*.48,.007, i<3?-.25:.25]}>
+          <Tube size={.144} length={type==='battery'?.43:.51} c={i%2?accent:steel}/>
+          <Tube p={[0,.25,0]} size={.062} length={.071} c="#cec2a0"/>
+        </group>) : <>
+          <Box p={[0,.15,0]} s={[1.42,.73,.75]} c={dark}/>
+          <BoxArray color={steel} items={Array.from({length: 4}, (_, i)=>[[0,i*.145-.1,.39],[1.31,.112,.054]])}/>
+          <BoxArray color={accent} glow items={Array.from({length: 4}, (_, i)=>[[.49,i*.145-.1,.425],[.038,.027,.009]])}/>
+        </>}
+        {type === 'press' && <Box p={[0,.55,0]} s={[1.55,.15,.56]} c={steel}/>}
       </group>
+    }
     case 'arm':
       return <>
         <Tube p={[0, -.24, 0]} size={.34} length={.2} c={dark}/>
@@ -133,7 +186,10 @@ export default function StationArtifact({ type, accent, reduced }) {
         </> : <>
           <Tube p={[0,.28,0]} size={.21} length={.93} c={steel} r={type === 'telescope' ? [0,0,-.66] : undefined}/>
           {type === 'rocket' && <mesh position={[0,.95,0]}><coneGeometry args={[.21,.41,24]}/><meshStandardMaterial color={accent}/></mesh>}
-          {type === 'telescope' && <Ring p={[.3,.67,0]} r={[Math.PI/2,0,-.66]} size={.25} c={accent}/>}
+          {type === 'telescope' && <group position={[.3,.62,.08]} rotation={[.12,-.2,-.16]}>
+            {Array.from({length: 7}, (_, i) => <Tube key={i} p={i===6?[0,0,0]:[Math.cos(i*Math.PI/3)*.21,Math.sin(i*Math.PI/3)*.21,0]}
+              size={.117} length={.046} r={horizontal} sides={6} c={i%2?'#d7aa57':'#efcd83'}/>)}
+          </group>}
           {type === 'satellite' && branches.map(side => <group key={side}>
             <Box p={[side*.57,.32,0]} s={[.63,.06,.43]} c="#36628e"/>
             {[-.14,0,.14].map(z => <Box key={z} p={[side*.57,.36,z]} s={[.56,.015,.02]} c={accent}/>)}
@@ -192,7 +248,7 @@ export default function StationArtifact({ type, accent, reduced }) {
         {sub ? <Tube p={[0,.14,0]} size={.23} length={1.38} r={axle} c={accent}/> :
           <Box p={[0,.09,0]} s={[train?1.68:1.22,bike?.1:.31,bike?.12:.62]} c={accent}/>}
         <Box p={[train?0:-.14,.31,0]} s={[train?1.48:.55,.29,bike?.15:.51]} c={sub?steel:'#3b687c'}/>
-        {branches.flatMap(x=>branches.map(z=><Tube key={x+','+z} p={[x*.52,-.12,z*(bike?.03:.32)]} size={bike?.28:.18} length={.11} r={horizontal} c={dark}/>))}
+        {branches.flatMap(x=>(bike ? [0] : branches).map(z=><Tube key={x+','+z} p={[x*.52,-.12,z*(bike?.03:.32)]} size={bike?.28:.18} length={.11} r={horizontal} c={dark}/>))}
         {train && branches.map(z=><Box key={z} p={[0,-.31,z*.31]} s={[1.92,.045,.07]} c={steel}/>)}
         {sub && <Ring p={[.72,.14,0]} size={.19} r={[0,Math.PI/2,0]} c={steel}/>}
       </group>

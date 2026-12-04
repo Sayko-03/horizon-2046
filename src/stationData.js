@@ -163,9 +163,25 @@ const definitions=[
   ]
 ]
 export const stationSets=[labZones,...definitions.map(d=>d[1].map((name,i)=>({name,x:i===0||i===9?0:i%2?-5.6:5.6,r:i===0?19:i===9?44:22+Math.floor((i-1)/2)*6})))]
-export const npcSets=[labNPCs,...definitions.map((d,i)=>[1,3,5,8].map((zone,k)=>({name:['NOVA','ATLAS','ORION','IRIS'][k]+'-'+(i+2),role:['Visitor Guide','Research Assistant','Technical Specialist','Ethics Guide'][k],zone,x:stationSets[i+1][zone].x,r:stationSets[i+1][zone].r,hello:'Welcome to '+d[0]+'. Discover '+stationSets[i+1][zone].name+' and the achievements of humanity.',choices:[d[2],d[3]]})))]
-export const departmentNames=['The Intelligence Lab',...definitions.map(d=>d[0])]
-export const npcPost = npc => ({ x: Math.sign(npc.x) * 6.65, r: npc.r - 2.2, w: 1.25, d: 1.95 })
+const hosts = [
+  ['NOVA', 'Robotics curator', 'android', '#2989a5', '#b9eaf0', '#f1c66c'],
+  ['Dr. Sato', 'Biomedical researcher', 'human', '#e4e5d9', '#397e85', '#ed9bad'],
+  ['Amara', 'Restoration ecologist', 'human', '#426e55', '#b8c48b', '#d4b451'],
+  ['Commander Vega', 'Orbital flight specialist', 'human', '#dddde4', '#596f9c', '#e8b454'],
+  ['Samira', 'Learning archivist', 'human', '#804652', '#dec19c', '#f3d183'],
+  ['ION-6', 'Fusion technician', 'android', '#b67432', '#e5bb64', '#273948'],
+  ['Rowan', 'Transit engineer', 'human', '#315375', '#9ad4df', '#f4b759'],
+  ['Noor', 'Urban systems planner', 'human', '#397476', '#b5d7c0', '#d9c68c'],
+]
+export const departmentNames = ['The Intelligence Lab', ...definitions.map(d => d[0])]
+export const npcSets = hosts.map(([name, role, rig, uniform, trim, badge], world) => [{
+  name, role, rig, uniform, trim, badge,
+  x: world % 2 ? 3.85 : -3.85, r: 31.4,
+  hello: world === 0 ? labNPCs[0].hello
+    : 'Welcome to ' + departmentNames[world] + '. Ask me about the work on display or let me point you to our main installation.',
+  choices: world === 0 ? labNPCs.flatMap(npc => npc.choices) : definitions[world - 1].slice(2),
+}])
+export const npcPost = npc => ({ x: npc.x, r: npc.r, w: 1.25, d: npc.rig === 'android' ? 2.05 : 1.05 })
 export const stationFixtures=i=>stationSets[i].slice(1,9).map(z=>({x:z.x,r:z.r,w:3.1,d:2.1}))
 export function stationTarget(i, j) {
   const station = stationSets[i][j]

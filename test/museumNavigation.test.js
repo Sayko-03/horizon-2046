@@ -13,7 +13,7 @@ import {labZones,labFixtures} from '../src/intelligenceLayout.js'
 test('ten lab stations and eight fixture collisions',()=>{assert.equal(labZones.length,10);for(const f of labFixtures)assert.equal(walkable(localPoint(0,f.x,f.r),0),false);for(const z of labZones){const dest=localPoint(0,0,Math.min(44,z.r));if(z.r<36)assert.ok(findRoute(galleryStops[0],dest,0))}})
 
 import {stationSets,npcSets,stationFixtures,stationTarget,npcPost} from '../src/stationData.js'
-test('all departments have ten stations, four assistants and reachable navigation targets',()=>{assert.equal(stationSets.length,8);stationSets.forEach((zones,i)=>{assert.equal(zones.length,10);assert.equal(npcSets[i].length,4);for(const f of stationFixtures(i))assert.equal(walkable(localPoint(i,f.x,f.r),i),false);zones.forEach((_,j)=>{const p=stationTarget(i,j);assert.ok(findRoute(galleryStops[i],localPoint(i,p.x,p.r),i),'world '+i+' station '+j)})})})
+test('all departments have ten stations, one guide and reachable navigation targets',()=>{assert.equal(stationSets.length,8);stationSets.forEach((zones,i)=>{assert.equal(zones.length,10);assert.equal(npcSets[i].length,1);for(const f of stationFixtures(i))assert.equal(walkable(localPoint(i,f.x,f.r),i),false);zones.forEach((_,j)=>{const p=stationTarget(i,j);assert.ok(findRoute(galleryStops[i],localPoint(i,p.x,p.r),i),'world '+i+' station '+j)})})})
 
 test('station stops are in interaction range and NPC patrols stay in their reserved footprint', () => {
   stationSets.forEach((stations, world) => {
@@ -23,7 +23,7 @@ test('station stops are in interaction range and NPC patrols stay in their reser
     })
     for (const npc of npcSets[world]) {
       const post = npcPost(npc)
-      for (const offset of [0, -.48, .48]) {
+      for (const offset of npc.rig === 'android' ? [0, -.54, .54] : [0]) {
         assert.equal(walkable(localPoint(world, post.x, post.r + offset), world), false)
       }
     }

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { MathUtils } from 'three'
-import MuseumInterior from './MuseumInterior'
+import MuseumInterior, { MuseumReflections } from './MuseumInterior'
 import {MemoryMarkers} from './VisitorTools'
 import {memoryPosition} from './museumLayout'
-import { localPoint, entrance, eyeHeight, insideWorld, locationName } from './museumLayout'
+import { entrance, eyeHeight, insideWorld, locationName } from './museumLayout'
 import { canWalk, findRoute, slide } from './museumNavigation'
 
 const speed = 4.6
@@ -196,11 +196,10 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
     event.stopPropagation()
     if (!paused && !suppressClick.current) go({ x: event.point.x, z: event.point.z })
   }
-  const onInspect = (event, i, j, station) => {
+  const onInspect = (event, i, j) => {
     event.stopPropagation()
     if (paused || suppressClick.current) return
-    const position = get().camera.position
-    if (insideWorld(i,position) && reaches(position, localPoint(i,station.x,station.r)) < 6) inspectStation(j)
+    if (world === i) inspectStation(j)
   }
 
   return <>
@@ -214,6 +213,7 @@ function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, o
 
 export default function FPSMuseum(props) {
   return <Canvas frameloop={props.reducedMotion ? 'demand' : 'always'} dpr={props.quality==="Low"? .75 :props.quality==="High"?[1,2]:[1,1.4]} camera={initialCamera} gl={{ powerPreference: 'high-performance' }}>
+    {props.quality !== 'Low' && <MuseumReflections quality={props.quality}/>}
     <World key={props.world} {...props}/>
   </Canvas>
 }
