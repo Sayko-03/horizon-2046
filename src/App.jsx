@@ -133,7 +133,7 @@ export default function App() {
      <div className="wordmark"><span className="mark" aria-hidden="true">◈</span><div>HORIZON <b>2046</b><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div></div>
      <div className="header-actions">
        {!flat && <button onClick={() => go(entrance)}>Entrance</button>}
-       <button onClick={()=>setPanel("Settings")}>Settings</button><button onClick={toggleCatalog}>{flat ? '3D view' : 'Accessible view'}</button>
+       <button onClick={()=>setPanel("Challenges")}>Challenges</button><button onClick={()=>setPanel("Settings")}>Settings</button><button onClick={toggleCatalog}>{flat ? '3D view' : 'Accessible view'}</button>
        <button onClick={() => { resetVisit(); setFlat(false); setLegacy(true) }}>Previous experience</button>
      </div>
    </header>
@@ -171,6 +171,6 @@ export default function App() {
      </footer>
    </>}
    {item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
-   <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat}/>
+   <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} openPanel={setPanel}/>
  </main>
 }

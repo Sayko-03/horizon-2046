@@ -55,3 +55,6 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 - Added live interactive map, local-storage passport/stamps, timeline with year/category filters, symbolic 3D artifact viewer, five memory crystals, scripted narrated guide, five-question quiz, unlockable memory vault interaction, optional synthesized ambient audio, and three render-resolution settings.
 - Brandak genuine pack not integrated: pack link inaccessible during implementation. Passport uses original provisional art; challenge remains open.
 - Secret vault is an unlocked 3D installation and dialog, not a separate enclosed room. Browser interaction, speech/audio support, visual and real-device GPU checks remain pending. Local unit tests 8/8, lint clean, production build passes with existing chunk warning.
+
+## Partner challenge visual prototypes
+- Added Challenges panel with CGI visitor tools, AXOPEN offline-status mockup, Brandak passport preview, DocAgent assistant mockup and original penguin illustration. Existing visitor controls are linked; unimplemented actions are disabled. No partner challenge claimed complete. Official criteria and real integration remain pending; Brandak genuine assets still required.
