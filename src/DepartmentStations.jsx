@@ -1,14 +1,34 @@
-import {Suspense,useEffect,useMemo,useRef} from 'react'
-import {useFrame} from '@react-three/fiber'
-import {useGLTF,useAnimations} from '@react-three/drei'
-import {clone} from 'three/addons/utils/SkeletonUtils.js'
-import {Box3,Vector3} from 'three'
-import {angles} from './museumLayout'
-import {stationSets,npcSets,departmentNames} from './stationData'
-import {themes} from './departmentDesign'
+import { angles } from './museumLayout'
+import { stationSets, npcSets, departmentNames } from './stationData'
+import { stationExhibits } from './stationExhibits'
+import { themes } from './departmentDesign'
 import MuseumSign from './MuseumSign'
-import ExhibitModel from './ExhibitModels'
-function Block({p,s,c,light=false}){return <mesh position={p}><boxGeometry args={s}/>{light?<meshBasicMaterial color={c}/>:<meshStandardMaterial color={c} metalness={.3} roughness={.42}/>}</mesh>}
-export function StationNPC({npc,id,reduced,talk,accent}){const {scene,animations}=useGLTF(import.meta.env.BASE_URL+'models/RobotExpressive.glb');const obj=useMemo(()=>clone(scene),[scene]);const root=useRef();const {actions}=useAnimations(animations,root);const fit=useMemo(()=>{const b=new Box3().setFromObject(obj),s=b.getSize(new Vector3());const scale=1.8/Math.max(s.y,.01);return {scale,offset:-b.min.y*scale}},[obj]);useEffect(()=>{const a=actions.Idle||Object.values(actions)[0];if(a&&!reduced)a.reset().play();return()=>a?.stop()},[actions,reduced]);return <group position={[npc.x>0?6.5:-6.5,0,-npc.r+2.2]} onClick={e=>{e.stopPropagation();talk(id)}}><mesh position={[0,.9,0]}><boxGeometry args={[1,1.8,.8]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh><group ref={root}><primitive object={obj} scale={fit.scale} position={[0,fit.offset,0]}/></group><MuseumSign at={[0,2.25,.4]} width={1.75} lines={[npc.name,'CLICK TO TALK']} accent={accent}/></group>}
-function DisplayStation({i,j,z,reduced,inspect}){const ref=useRef();const accent=themes[i].accent;useFrame(({clock})=>{if(ref.current&&!reduced){const t=clock.elapsedTime;ref.current.rotation.y=t*.22+j*.5;ref.current.position.y=1.65+Math.sin(t*.7+j)*.08}});return <group position={[z.x,0,-z.r]} onClick={e=>{e.stopPropagation();inspect(e,i,j%4,z)}}><Block p={[0,.02,0]} s={[4.8,.035,4.5]} c={themes[i].floor}/><Block p={[0,.48,0]} s={[3.1,.96,2.1]} c={themes[i].wall}/><Block p={[0,.98,0]} s={[3.12,.035,2.12]} c={accent} light/><group ref={ref} position={[0,1.65,0]} scale={1.25}><ExhibitModel i={i} j={j%4}/></group><Block p={[0,3.15,-1.35]} s={[4.4,1.1,.14]} c="#1d303b"/><MuseumSign at={[0,3.15,-1.26]} width={4.2} lines={[String(j+2).padStart(2,'0')+' / '+z.name.toUpperCase(),'HORIZON / '+departmentNames[i]]} accent={accent}/></group>}
-export default function DepartmentStations({i,reduced,talk,inspect}){const accent=themes[i].accent;return <group rotation={[0,-angles[i],0]}><MuseumSign at={[0,4.4,-17]} width={6} lines={[departmentNames[i],'TEN STATIONS / 2006–2046']} accent={accent}/>{stationSets[i].slice(1,9).map((z,j)=><DisplayStation key={z.name} i={i} j={j} z={z} reduced={reduced} inspect={inspect}/>)}{npcSets[i].map((npc,id)=><Suspense key={npc.name} fallback={<group position={[npc.x>0?6.5:-6.5,0,-npc.r+2.2]} onClick={e=>{e.stopPropagation();talk(id)}}><MuseumSign at={[0,1.8,.4]} width={1.7} lines={[npc.name,'TALK / LOADING']} accent={accent}/></group>}><StationNPC npc={npc} id={id} reduced={reduced} talk={talk} accent={accent}/></Suspense>)}{Array.from({length:9},(_,k)=><group key={k}><Block p={[-2.3,.025,-19-k*3]} s={[.045,.025,2.7]} c={accent} light/><Block p={[2.3,.025,-19-k*3]} s={[.045,.025,2.7]} c={accent} light/></group>)}</group>}
+import StationNPC from './StationNPC'
+import StationArtifact from './StationArtifact'
+
+function DisplayStation({ world, number, station, reduced, inspect }) {
+  const { accent, wall, floor } = themes[world]
+  const [type] = stationExhibits[world][number - 1]
+  return <group position={[station.x, 0, -station.r]} onClick={event => inspect(event, world, number, station)}>
+    <mesh position={[0, .02, 0]}><boxGeometry args={[4.4, .035, 3.5]}/><meshStandardMaterial color={floor} roughness={.72}/></mesh>
+    <mesh position={[0, .48, 0]}><boxGeometry args={[3.1, .96, 2.1]}/><meshStandardMaterial color={wall} metalness={.32} roughness={.44}/></mesh>
+    <mesh position={[0, 1, 0]}><boxGeometry args={[3.08, .045, 2.08]}/><meshStandardMaterial color="#435965" metalness={.45} roughness={.36}/></mesh>
+    <mesh position={[0, .91, 1.055]}><boxGeometry args={[2.86, .038, .015]}/><meshBasicMaterial color={accent}/></mesh>
+    <group position={[0, 1.39, 0]} scale={1.18}>
+      <StationArtifact type={type} accent={accent} reduced={reduced}/>
+    </group>
+    <MuseumSign at={[0, 2.66, -.73]} width={3.05}
+      lines={[String(number + 1).padStart(2, '0') + ' / ' + station.name, 'Interactive display']} accent={accent}/>
+  </group>
+}
+
+export default function DepartmentStations({ i, reduced, talk, inspect, active }) {
+  const { accent } = themes[i]
+  return <group rotation={[0, -angles[i], 0]}>
+    <MuseumSign at={[0, 4.4, -17]} width={6} lines={[departmentNames[i], '2006–2046']} accent={accent}/>
+    {stationSets[i].slice(1, 9).map((station, j) =>
+      <DisplayStation key={station.name} world={i} number={j + 1} station={station} reduced={reduced} inspect={inspect}/>)}
+    {npcSets[i].map((npc, id) =>
+      <StationNPC key={npc.name} npc={npc} id={id} world={i} reduced={reduced} active={active} talk={talk} accent={accent}/>)}
+  </group>
+}

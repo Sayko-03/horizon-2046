@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { MathUtils } from 'three'
 import MuseumInterior from './MuseumInterior'
 import {MemoryMarkers} from './VisitorTools'
 import {memoryPosition} from './museumLayout'
-import { displayPosition, localPoint, entrance, eyeHeight, galleryAt, locationName } from './museumLayout'
+import { localPoint, entrance, eyeHeight, insideWorld, locationName } from './museumLayout'
 import { canWalk, findRoute, slide } from './museumNavigation'
 
 const speed = 4.6
@@ -13,19 +13,20 @@ const reaches = (position, target) => Math.hypot(position.x - target.x, position
 const angleDifference = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 const initialCamera = { position: [entrance.x, eyeHeight, entrance.z], fov: 66, near: .07, far: 85 }
 
-function World({ destination, inspect, paused, reducedMotion, onLocation, onWalkStatus, onPosition, fragments, collect, unlocked, openSecret, world, enter, talk }) {
+function World({ destination, paused, reducedMotion, onLocation, onWalkStatus, onPosition, fragments, collect, unlocked, openSecret, world, enter, talk, active, spawn, inspectStation }) {
   const get = useThree(state => state.get)
   const canvas = useThree(state => state.gl.domElement)
   const route = useRef([])
   const marker = useRef()
-  const heading = useRef({ yaw: world<0?0:-Math.atan2(get().camera.position.x,-get().camera.position.z), pitch: 0, facing: null })
+  const heading = useRef({ yaw: spawn.facing, pitch: 0, facing: null })
   const gesture = useRef(null)
   const suppressClick = useRef(false)
   const keys = useRef(new Set())
   const travelSpeed = useRef(0)
-  const mapTime=useRef(0)
-  const lastLocation = useRef(world<0?"Temporal Nexus":locationName(get().camera.position))
-  const allowed=useCallback(p=>world<0?Math.hypot(p.x,p.z)<15.7:galleryAt(p)===world,[world])
+  const mapTime = useRef(0)
+  const mappedPosition = useRef(spawn)
+  const lastLocation = useRef(world<0?"Temporal Nexus":locationName(spawn))
+  const allowed=useCallback(p=>world<0?Math.hypot(p.x,p.z)<15.7:insideWorld(world,p),[world])
 
   const cancel = useCallback(() => {
     if (route.current.length) onWalkStatus('')
@@ -47,6 +48,13 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
     marker.current.visible = true
     onWalkStatus(`Walking to ${locationName(target)}`)
   }, [get, onWalkStatus, allowed,world])
+
+  useLayoutEffect(() => {
+    const { camera } = get()
+    camera.position.set(spawn.x, eyeHeight, spawn.z)
+    camera.rotation.set(0, spawn.facing, 0, 'YXZ')
+    camera.updateMatrixWorld()
+  }, [get, spawn])
 
   useEffect(() => {
     if (destination) go(destination)
@@ -113,7 +121,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
 
   useFrame(({ camera }, delta) => {
     if (paused) return
-    const dt = Math.min(delta, .05)
+    const dt = Math.min(delta, .1)
     const position = camera.position
     const view = heading.current
     const pressed = keys.current
@@ -165,7 +173,12 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
       if (!route.current.length && Math.abs(change) < .005 && Math.abs(view.pitch) < .005) view.facing = null
     }
     camera.rotation.set(view.pitch, view.yaw, 0, 'YXZ')
-    mapTime.current+=dt;if(mapTime.current>.15){mapTime.current=0;onPosition({x:position.x,z:position.z})}
+    mapTime.current += dt
+    if (mapTime.current > .15 && reaches(position, mappedPosition.current) > .018) {
+      mapTime.current = 0
+      mappedPosition.current = { x: position.x, z: position.z }
+      onPosition(mappedPosition.current)
+    }
     const location = world<0?"Temporal Nexus":locationName(position)
     if (location !== lastLocation.current) {
       lastLocation.current = location
@@ -181,11 +194,11 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
     event.stopPropagation()
     if (paused || suppressClick.current) return
     const position = get().camera.position
-    if (galleryAt(position) === i && reaches(position, station?localPoint(i,station.x,station.r):displayPosition(i, j)) < 6) inspect(i, j)
+    if (insideWorld(i,position) && reaches(position, localPoint(i,station.x,station.r)) < 6) inspectStation(j)
   }
 
   return <>
-    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion} world={world} talk={id=>{if(!paused&&!suppressClick.current)talk(id)}} enter={i=>{if(!paused&&!suppressClick.current)enter(i)}}/><MemoryMarkers world={world} fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,memoryPosition(i))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
+    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion} world={world} active={active} talk={id=>{if(!paused&&!suppressClick.current)talk(id)}} enter={i=>{if(!paused&&!suppressClick.current)enter(i)}}/><MemoryMarkers world={world} fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,memoryPosition(i))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
     <mesh ref={marker} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[.2, .28, 32]}/>
       <meshBasicMaterial color="#9eedff" toneMapped={false}/>
@@ -194,7 +207,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
 }
 
 export default function FPSMuseum(props) {
-  return <Canvas dpr={props.quality==="Low"? .75 :props.quality==="High"?[1,2]:[1,1.4]} camera={props.world<0?initialCamera:{...initialCamera,position:[props.spawn.x,eyeHeight,props.spawn.z],rotation:[0,props.spawn.facing,0]}} gl={{ powerPreference: 'high-performance' }}>
-    <World {...props}/>
+  return <Canvas dpr={props.quality==="Low"? .75 :props.quality==="High"?[1,2]:[1,1.4]} camera={initialCamera} gl={{ powerPreference: 'high-performance' }}>
+    <World key={props.world} {...props}/>
   </Canvas>
 }

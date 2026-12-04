@@ -1,4 +1,4 @@
-import { solids, roomWalls, labSolids, installationSolids, innerRadius, outerRadius, galleryAt, angles } from './museumLayout.js'
+import { solids, roomWalls, labSolids, installationSolids, innerRadius, outerRadius, insideWorld, angles } from './museumLayout.js'
 
 const radius = .32
 const grid = .5
@@ -13,7 +13,7 @@ const walls = [...solids,...[...roomWalls,...labSolids,...installationSolids].ma
 
 const local=(p,w)=>w.angle===undefined?p:{x:p.x*Math.cos(w.angle)+p.z*Math.sin(w.angle),z:p.x*Math.sin(w.angle)-p.z*Math.cos(w.angle)}
 export function walkable({ x, z },world) {
-  if(world!==undefined&&(world<0?Math.hypot(x,z)>=15.7:galleryAt({x,z})!==world))return false
+  if(world!==undefined&&(world<0?Math.hypot(x,z)>=15.7:!insideWorld(world,{x,z})))return false
   return Math.hypot(x,z)>minRadius && Math.hypot(x,z)<maxRadius &&
     walls.every(wall => {if(world!==undefined&&wall.angle!==undefined&&(world<0||wall.angle!==angles[world]))return true;const p=local({x,z},wall);return p.x < wall.left || p.x > wall.right || p.z < wall.back || p.z > wall.front})
 }

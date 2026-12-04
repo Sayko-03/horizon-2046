@@ -1,4 +1,4 @@
-import {stationFixtures,npcSets} from './stationData.js'
+import {stationFixtures,npcSets,npcPost} from './stationData.js'
 import {rooms} from './exhibits.js'
 export const eyeHeight=1.72
 export const innerRadius=7
@@ -14,17 +14,37 @@ export const memoryPosition=i=>localPoint(i,-6.7,27)
 const solid=(x,z,w,d,h,color)=>({x,z,w,d,h,color})
 export const reception=solid(4,15,3,1.25,1.04,'#c4cdce')
 export const benches=[],planters=[],envelope=[],vestibuleWalls=[]
+// Width changes create alcoves, wider demonstration halls and tapered entries.
+const depths = [16, 24, 34, 46]
+export const roomWidths = [
+  [9, 9.8, 9.35], [8.65, 9.75, 10.2], [9.35, 10.3, 11.1], [8.6, 9, 10.8],
+  [10.15, 9.2, 10.15], [9.4, 9.95, 9.05], [10.25, 10.9, 11.4], [9.2, 10.6, 9.55],
+]
+export const roomWidthAt = (i, r) => roomWidths[i][r < 24 ? 0 : r < 34 ? 1 : 2]
+export function insideWorld(i, p) {
+  const a = angles[i]
+  const x = p.x * Math.cos(a) + p.z * Math.sin(a)
+  const r = p.x * Math.sin(a) - p.z * Math.cos(a)
+  return r > 16 && r < 46 && Math.abs(x) < roomWidthAt(i, r)
+}
 // Walls share this oriented local geometry with collision checks.
-export const roomWalls=angles.flatMap((a,i)=>[
-{ i,x:-9,r:31,w:.35,d:30,h:8 },{i,x:9,r:31,w:.35,d:30,h:8},
-{i,x:0,r:46,w:18.35,d:.35,h:8},
-{i,x:-5.75,r:16,w:6.5,d:.35,h:8},{i,x:5.75,r:16,w:6.5,d:.35,h:8}
-].map(o=>({...o,a,...localPoint(i,o.x,o.r),lx:o.x})))
+export const roomWalls = angles.flatMap((a, i) => {
+  const widths = roomWidths[i]
+  const lateral = [-1, 1].flatMap(side => widths.flatMap((width, j) => [
+    { x: side * width, r: (depths[j] + depths[j + 1]) / 2, w: .35, d: depths[j + 1] - depths[j] + .3 },
+    ...(j ? [{ x: side * (width + widths[j - 1]) / 2, r: depths[j], w: Math.abs(width - widths[j - 1]) + .35, d: .35 }] : []),
+  ]))
+  const boundary = [
+    { x: 0, r: 46, w: 2 * widths[2] + .35, d: .35 },
+    ...[-1, 1].map(side => ({ x: side * (widths[0] + 2.5) / 2, r: 16, w: widths[0] - 2.5, d: .35 })),
+  ]
+  return [...lateral, ...boundary].map(o => ({ ...o, i, a, h: 8, ...localPoint(i, o.x, o.r), lx: o.x }))
+})
 export const galleryWalls=roomWalls
 export const installationPosition=i=>localPoint(i,0,39)
 export const installationSolids=angles.map((a,i)=>({i,x:0,r:39,lx:0,w:i===6?9:7,d:7,a,...localPoint(i,0,39)}))
-export const labSolids=angles.flatMap((a,i)=>[...stationFixtures(i),...npcSets[i].map(n=>({x:n.x>0?6.5:-6.5,r:n.r-2.2,w:1,d:.8}))].map(o=>({...o,i,a,lx:o.x,...localPoint(i,o.x,o.r)})))
+export const labSolids=angles.flatMap((a,i)=>[...stationFixtures(i),...npcSets[i].map(npcPost)].map(o=>({...o,i,a,lx:o.x,...localPoint(i,o.x,o.r)})))
 export const displayBases=[]
 export const solids=[reception,...displayBases,...angles.flatMap((_,i)=>[memoryPosition(i)].map(p=>solid(p.x,p.z,.85,.85,1.8,'#fff')))]
-export function galleryAt(p){return angles.findIndex(a=>{const x=p.x*Math.cos(a)+p.z*Math.sin(a),r=p.x*Math.sin(a)-p.z*Math.cos(a);return Math.abs(x)<8.8&&r>16&&r<46})}
+export function galleryAt(p){return angles.findIndex((_, i) => insideWorld(i, p))}
 export function locationName(p){const i=galleryAt(p);return i>=0?rooms[i].name:p.z>12&&Math.abs(p.x)<5?'Entrance':'Central atrium'}

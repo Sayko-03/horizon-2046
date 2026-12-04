@@ -1,4 +1,4 @@
-﻿import {labZones,labNPCs} from './intelligenceLayout.js'
+import {labZones,labNPCs} from './intelligenceLayout.js'
 const definitions=[
   [
     "Biotech Frontier",
@@ -165,7 +165,11 @@ const definitions=[
 export const stationSets=[labZones,...definitions.map(d=>d[1].map((name,i)=>({name,x:i===0||i===9?0:i%2?-5.6:5.6,r:i===0?19:i===9?44:22+Math.floor((i-1)/2)*6})))]
 export const npcSets=[labNPCs,...definitions.map((d,i)=>[1,3,5,8].map((zone,k)=>({name:['NOVA','ATLAS','ORION','IRIS'][k]+'-'+(i+2),role:['Visitor Guide','Research Assistant','Technical Specialist','Ethics Guide'][k],zone,x:stationSets[i+1][zone].x,r:stationSets[i+1][zone].r,hello:'Welcome to '+d[0]+'. Discover '+stationSets[i+1][zone].name+' and the achievements of humanity.',choices:[d[2],d[3]]})))]
 export const departmentNames=['The Intelligence Lab',...definitions.map(d=>d[0])]
+export const npcPost = npc => ({ x: Math.sign(npc.x) * 6.65, r: npc.r - 2.2, w: 1.25, d: 1.95 })
 export const stationFixtures=i=>stationSets[i].slice(1,9).map(z=>({x:z.x,r:z.r,w:3.1,d:2.1}))
-export const stationTarget=(i,j)=>({x:j===9?0:j>=7?Math.sign(stationSets[i][j].x)*2.7:0,r:j===9?44:j>=7?34.5:stationSets[i][j].r})
-
-
+export function stationTarget(i, j) {
+  const station = stationSets[i][j]
+  if (j === 9) return { x: 0, r: 44 }
+  if (j >= 7) return { x: Math.sign(station.x) * (i === 6 ? 5.4 : 4.5), r: 37.3 }
+  return { x: Math.sign(station.x) * 2.35, r: station.r - .65 }
+}
