@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { MathUtils } from 'three'
 import MuseumInterior from './MuseumInterior'
 import {MemoryMarkers} from './VisitorTools'
-import {polar,angles} from './museumLayout'
+import {memoryPosition} from './museumLayout'
 import { displayPosition, entrance, eyeHeight, galleryAt, locationName } from './museumLayout'
 import { canWalk, findRoute, slide } from './museumNavigation'
 
@@ -184,7 +184,7 @@ function World({ destination, inspect, paused, reducedMotion, onLocation, onWalk
   }
 
   return <>
-    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion}/><MemoryMarkers fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,polar(16,angles[i]+.22))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
+    <MuseumInterior onWalk={onWalk} onInspect={onInspect} reducedMotion={reducedMotion}/><MemoryMarkers fragments={fragments} collect={i=>{if(!paused&&!suppressClick.current&&reaches(get().camera.position,memoryPosition(i))<5)collect(i)}} unlocked={unlocked} openSecret={()=>{if(!paused&&reaches(get().camera.position,{x:0,z:10})<4)openSecret()}}/>
     <mesh ref={marker} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
       <ringGeometry args={[.2, .28, 32]}/>
       <meshBasicMaterial color="#9eedff" toneMapped={false}/>

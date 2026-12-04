@@ -131,14 +131,9 @@ export default function App() {
      reducedMotion={reduceMotion} onLocation={onLocation} onWalkStatus={setWalkStatus}/></div>}
    <header>
      <div className="wordmark"><span className="mark" aria-hidden="true">◈</span><div>HORIZON <b>2046</b><small>MUSEUM OF HUMAN ACHIEVEMENTS</small></div></div>
-     <div className="header-actions">
-       {!flat && <button onClick={() => go(entrance)}>Entrance</button>}
-       <button onClick={()=>setPanel("Settings")}>Settings</button><button onClick={toggleCatalog}>{flat ? '3D view' : 'Accessible view'}</button>
-       <button onClick={() => { resetVisit(); setFlat(false); setLegacy(true) }}>Previous experience</button>
-     </div>
-   </header>
+     <div className="header-actions">{["Passport","Timeline","Settings"].map(p=><button key={p} onClick={()=>setPanel(p)}>{p}</button>)}</div></header>
 
-   <Ambient enabled={sound&&!legacy} zone={zone.gallery}/><div className="visitor-toolbar">{["Passport","Timeline","Memories","Guide","Quiz","Secret archive"].map(p=><button key={p} onClick={()=>setPanel(p)}>{p==="Secret archive"&&!unlock(progress)?"Locked vault":p}</button>)}</div>{!flat&&<Minimap position={position} go={go} visited={progress.visited} unlocked={unlock(progress)}/>}
+   <Ambient enabled={sound&&!legacy} zone={zone.gallery}/>{!flat&&<Minimap position={position} go={go} visited={progress.visited} unlocked={unlock(progress)}/>}
    {flat ? <section className="flat-catalog" aria-label="Exhibit catalog" tabIndex={0}>
      <h1>Exhibit catalog</h1>
      {rooms.map((room, i) => <article key={room.tag}>
@@ -154,23 +149,16 @@ export default function App() {
        <div className="fps-walk-status" role="status">{walkStatus}</div>
      </aside>
      {nearby && <section className="nearby-exhibits" aria-label={`${nearby.name} exhibits`}>
-       {nearby.items.map(([, title, category], j) =>
+       <button onClick={()=>setPanel("Quiz")}>Gallery quiz</button>{nearby.items.map(([, title, category], j) =>
          <button key={title} onClick={() => inspect(zone.gallery, j)}>{title}<small>{category}</small></button>)}
      </section>}
      <footer>
-       <div className="fps-footer-tools">
-         <span>2006–2046</span>
-         <button aria-pressed={reduceMotion} onClick={() => {
-           motionOverride.current = true
-           setReduceMotion(value => !value)
-         }}>Reduced motion</button>
-       </div>
-       <nav aria-label="Exhibitions">{rooms.map((room, i) => <button key={room.tag}
+       <div className="fps-footer-tools"><button onClick={()=>setPanel("Guide")}>Guided tour</button>{unlock(progress)&&<button onClick={()=>setPanel("Secret archive")}>Memory vault</button>}</div><nav aria-label="Exhibitions">{rooms.map((room, i) => <button key={room.tag}
          className={zone.gallery === i ? 'chosen' : ''}
          style={{ '--accent': room.color }} onClick={() => go(galleryStops[i])}>{room.tag}</button>)}</nav>
      </footer>
    </>}
    {item && <ExhibitDialog item={item} close={close} exhibit={exhibit} reduced={reduceMotion}/>}
-   <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat}/>
+   <VisitorTools panel={panel} close={()=>setPanel(null)} progress={progress} go={go} inspect={inspect} answer={(i,j)=>setProgress(p=>({...p,answers:{...p.answers,[i]:j}}))} quality={quality} setQuality={setQuality} sound={sound} setSound={setSound} flat={flat} zone={zone.gallery} reduceMotion={reduceMotion} toggleMotion={()=>{motionOverride.current=true;setReduceMotion(v=>!v)}} toggleCatalog={()=>{setPanel(null);toggleCatalog()}} legacyAction={()=>{setPanel(null);resetVisit();setLegacy(true)}}/>
  </main>
 }

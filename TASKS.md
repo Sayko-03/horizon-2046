@@ -59,3 +59,7 @@ Update completed tasks with actual evidence; do not mark planned functionality a
 ## Expanded museum iteration
 - Based on V1.1 visitor-experience, excluding the partner challenge showcase. Added Energy, Transport and Smart Cities; eight departments and sixteen exhibit models authored procedurally, shared by scene and inspector. These are recognizable illustrative models, not photorealistic external assets.
 - Updated circular layout, minimap, passport, memory vault, guide, timeline and quiz for eight departments. Shift-to-run and eased automatic walk/turn speeds. All 81 ordered stop pairs checked for collision-safe routes by tests. 8/8 tests pass, lint clean, build succeeds with chunk-size warning. Browser/GPU validation remains pending.
+
+## Immersive departments V1.4
+- Eight enclosed themed rooms with entrance openings, shared circular atrium, room-specific finishes, lighting and decorative elements, 32 exhibit entries with original procedural model variants, eight static stylized staff figures, memory capsules. Simplified header to Passport, Timeline, Settings; quiz contextual, guide in navigation, vault hidden until unlocked.
+- Added oriented wall collisions and tests for doors/walls. Models and people are procedural illustrations, not imported photorealistic GLBs. All rooms currently render together; browser visual and GPU performance checks and further optimization remain pending.
